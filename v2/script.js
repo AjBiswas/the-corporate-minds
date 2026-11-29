@@ -320,7 +320,7 @@ const CONFIG = {
   // (x = where the subject is across the frame, 0..1, measured from the video)
   const PHONE_X = [[0, 0.4], [0.28, 0.4], [0.36, 0.3], [0.42, 0.42], [0.5, 0.6], [0.6, 0.68], [0.72, 0.73], [1, 0.73]];
   // Phones: vertical centre of the video band (fraction of screen height)
-  const PHONE_Y = [[0, 0.5], [0.72, 0.5], [0.84, 0.72], [1, 0.72]];
+  const PHONE_Y = [[0, 0.5], [0.72, 0.5], [0.84, 0.3], [1, 0.3]];  // brain moves up, text sits below it
   // Wide screens: slide right at the end so the text has room on the left
   const WIDE_X = [[0, 0], [1, 0]];  // the brain already ends on the right
 
