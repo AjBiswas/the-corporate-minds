@@ -318,3 +318,20 @@ body:not(.nav-on) .nav { transform: translateY(-110%); }
 .maker__box .cta { justify-content: center; }
 @media (max-width: 720px) { .maker { min-height: auto; } }
 .footer__row { justify-content: center; }
+
+/* =========================================================
+   HEADER ON SMALL PHONES: logo and button never overlap
+   ========================================================= */
+.nav__logo { min-width: 0; }
+.nav__logo img { flex: none; }
+.nav__logo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav .btn--small { flex: none; }
+@media (max-width: 480px) {
+  .nav { gap: 10px; padding-left: 14px; padding-right: 14px; }
+  .nav__logo { font-size: clamp(12px, 3.7vw, 15px); gap: 7px; }
+  .nav__logo img { width: 28px; }
+  .nav .btn--small { min-height: 38px; padding: 0 14px; font-size: 12.5px; }
+  .nav .btn--small .lg { display: none; }
+}
+/* the header is hidden while the intro plays, so "Skip intro" sits at the top */
+.skip-story { top: calc(14px + env(safe-area-inset-top, 0px)) !important; }

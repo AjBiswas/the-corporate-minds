@@ -324,7 +324,7 @@ const CONFIG = {
   const lite = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.connection && navigator.connection.saveData);
   const small = matchMedia("(max-width: 900px)").matches;
   const STEP = lite ? 2 : 1;
-  const FRAMES = 240, FRAME_DIR = small ? "v2frames-m" : "v2frames";
+  const FRAMES = 240, FRAME_DIR = lite ? "v2frames-m" : "v2frames";
   const FRAME_SRC = i => `../images/${FRAME_DIR}/f_${String(i + 1).padStart(3, "0")}.webp`;
   const canvas = $("#storyCanvas");
   const ctx = canvas.getContext("2d", { alpha: false });

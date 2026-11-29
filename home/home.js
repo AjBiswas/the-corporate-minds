@@ -99,11 +99,13 @@
   const ctx = canvas.getContext("2d", { alpha: false });
   const dimEl = document.getElementById("storyDim");
   const beats = [...story.querySelectorAll(".beat")];
+  const finalBeat = story.querySelector(".beat--final");
+  const firstCard = story.querySelector(".beat--card");
   const FRAMES = 240;
   const lite = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.connection && navigator.connection.saveData);
   const small = matchMedia("(max-width: 900px)").matches;
   const STEP = lite ? 2 : 1;
-  const set = small ? "m" : "d";
+  const set = lite ? "m" : "d";
   const src = i => `../images/homeframes/${set}/f_${String(i + 1).padStart(3, "0")}.webp`;
   const imgs = new Array(FRAMES).fill(null);
   const clamp01 = v => Math.min(1, Math.max(0, v));
@@ -143,12 +145,21 @@
     const im = imgs[k];
     let w, h, x, y;
     if (cw / ch < 1) {
-      // phone: the whole scene while the two men are apart (both visible),
-      // then a slow zoom onto the brain as it forms; placed high so the text below has room
+      // tall screens: fit the frame into the space between the top and the
+      // text block (measured live, so it adapts to every screen size); show the
+      // whole scene while the two men are apart, zoom onto the brain as it forms
       const t = k / (FRAMES - 1);
       const zoom = t < 0.3 ? 1 : t > 0.6 ? 1.75 : 1 + (t - 0.3) / 0.3 * 0.75;
-      w = cw * zoom; h = w * im.naturalHeight / im.naturalWidth;
-      x = (cw - w) / 2; y = ch * 0.42 - h / 2;
+      const top = ch * 0.05;
+      // the text on screen now: the short scene lines, or the final block
+      const cardTop = (firstCard ? firstCard.offsetTop : ch / dpr * 0.75) * dpr;
+      const finTop = (finalBeat ? finalBeat.offsetTop : ch / dpr * 0.5) * dpr;
+      const mix = Math.min(1, Math.max(0, (t - 0.74) / 0.08));
+      const textTop = cardTop + (finTop - cardTop) * mix;
+      const regionH = Math.max(ch * 0.25, textTop - top - 12 * dpr);
+      const ratio = im.naturalHeight / im.naturalWidth;
+      w = Math.min(cw * zoom, regionH / ratio); h = w * ratio;
+      x = (cw - w) / 2; y = top + (regionH - h) / 2;
       ctx.fillStyle = "#0b0a0e"; ctx.fillRect(0, 0, cw, ch);
     } else {
       const s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
@@ -156,12 +167,12 @@
     }
     ctx.drawImage(im, x, y, w, h);
     if (cw / ch < 1) {   // soft edge under the frame
-      const g = ctx.createLinearGradient(0, y + h - h * 0.25, 0, y + h);
+      const g = ctx.createLinearGradient(0, y + h - h * 0.14, 0, y + h);
       g.addColorStop(0, "rgba(11,10,14,0)"); g.addColorStop(1, "rgba(11,10,14,1)");
-      ctx.fillStyle = g; ctx.fillRect(0, y + h - h * 0.25, cw, h * 0.25);
-      const t = ctx.createLinearGradient(0, y, 0, y + h * 0.2);
-      t.addColorStop(0, "rgba(11,10,14,1)"); t.addColorStop(1, "rgba(11,10,14,0)");
-      ctx.fillStyle = t; ctx.fillRect(0, y, cw, h * 0.2);
+      ctx.fillStyle = g; ctx.fillRect(0, y + h - h * 0.14, cw, h * 0.14);
+      const tg = ctx.createLinearGradient(0, y, 0, y + h * 0.1);
+      tg.addColorStop(0, "rgba(11,10,14,1)"); tg.addColorStop(1, "rgba(11,10,14,0)");
+      ctx.fillStyle = tg; ctx.fillRect(0, y, cw, h * 0.1);
     }
     shown = k; needDraw = k !== idx;   // keep trying until the exact frame is in
   };
