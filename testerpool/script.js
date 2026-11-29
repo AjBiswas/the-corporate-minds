@@ -90,9 +90,25 @@ const CONFIG = {
       burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     };
     burger.addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
+    $(".nav__scrim")?.addEventListener("click", () => setMenu(false));
     $$(".nav__links a").forEach(a => a.addEventListener("click", () => setMenu(false)));
     addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
   }
+
+  // ---- Highlight the menu link of the section you are in ----
+  const spyLinks = $$('.nav__links a[href^="#"]');
+  const spyTargets = spyLinks.map(a => [a, document.querySelector(a.getAttribute("href"))]).filter(([, el]) => el);
+  let spyQueued = false;
+  const spy = () => {
+    spyQueued = false;
+    const line = innerHeight * 0.4;
+    let current = null;
+    for (const [a, el] of spyTargets) if (el.getBoundingClientRect().top <= line) current = a;
+    // past the last section (join, timeline) keep the nearest one above
+    spyLinks.forEach(a => a.classList.toggle("is-active", a === current));
+  };
+  addEventListener("scroll", () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } }, { passive: true });
+  spy();
 
   // ---- Intro / load ----
   const start = () => requestAnimationFrame(() => document.body.classList.add("is-loaded"));

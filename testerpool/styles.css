@@ -1552,24 +1552,34 @@ html, body { background-color: #0b0a0e; }
 .footer__home a { color: var(--lav, #c9b2ff); display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 480px) { .nav__home { width: 34px; height: 34px; font-size: 17px; margin-right: -4px; } }
 
-/* header: title on the left, page links on the right.
-   Phones: a hamburger button opens the links as a full-screen menu. */
+/* header: title on the left, page links on the right; the link of the
+   section you are in is highlighted. Phones: a hamburger opens a panel
+   from the right. "Home" is the other page, set apart from the sections. */
 .nav { justify-content: space-between; }
-.nav__links a:first-child { color: #fff; }
-.nav__burger { display: none; }
+.nav__links a.is-active { color: #fff; background-size: 100% 2px; }
+.nav__homelink small, .nav__sep { display: none; }
+.nav__burger, .nav__scrim { display: none; }
 @media (max-width: 720px) {
   .nav__logo span { display: inline !important; }
+  .nav__logo { position: relative; z-index: 102; }
   .nav__burger { display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; flex: none;
-    width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; position: relative; z-index: 102; }
+    width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; position: relative; z-index: 103; }
   .nav__burger span { display: block; width: 22px; height: 2px; border-radius: 2px; background: #f3eefb; transition: transform .3s var(--ease), opacity .2s; }
   .nav-open .nav__burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .nav-open .nav__burger span:nth-child(2) { opacity: 0; }
   .nav-open .nav__burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-  .nav__links { display: flex !important; position: fixed; inset: 0; z-index: 101; flex-direction: column; justify-content: center; align-items: center; gap: 10px;
-    background: rgba(11, 10, 14, .98); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
-  .nav-open .nav__links { opacity: 1; visibility: visible; transition: opacity .3s ease; }
-  .nav__links a { font: 700 26px var(--f-display); letter-spacing: -.02em; color: #e9e1f5; padding: 10px 0; min-height: 48px; background: none !important; }
-  .nav__links a:first-child { background: var(--brand-bright) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent; }
+  .nav__scrim { display: block; position: fixed; inset: 0; z-index: 100; background: rgba(5, 4, 8, .6); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
+  .nav-open .nav__scrim { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+  .nav__links { display: flex !important; position: fixed; top: 0; right: 0; bottom: 0; z-index: 102; width: min(80vw, 320px);
+    flex-direction: column; align-items: stretch; gap: 2px; padding: calc(78px + env(safe-area-inset-top, 0px)) 18px 24px;
+    background: #121018; box-shadow: -20px 0 50px rgba(0, 0, 0, .5), inset 1px 0 0 rgba(200, 168, 255, .18);
+    transform: translateX(105%); transition: transform .35s var(--ease); overflow-y: auto; }
+  .nav-open .nav__links { transform: none; }
+  .nav__links a { font: 600 17px var(--f-display); letter-spacing: -.01em; color: #d9d0e8; padding: 12px 14px; min-height: 48px; border-radius: 12px;
+    display: flex; flex-direction: column; justify-content: center; background: none !important; }
+  .nav__links a.is-active { color: #fff; background: rgba(185, 156, 255, .14) !important; box-shadow: inset 3px 0 0 #e2a2cc; }
+  .nav__homelink small { display: block; font: 400 12px var(--f-body); color: var(--muted); margin-top: 2px; }
+  .nav__sep { display: block; margin: 14px 14px 6px; padding-top: 14px; border-top: 1px solid rgba(200, 168, 255, .18);
+    font: 600 11px var(--f-body); letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
   body.nav-open { overflow: hidden; }
 }
-@media (max-width: 720px) { .nav__logo { position: relative; z-index: 102; } }
