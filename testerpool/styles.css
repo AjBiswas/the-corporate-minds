@@ -1705,3 +1705,11 @@ html:has(body.nav-open) { overflow: hidden; }
 .ill--feed .fb__chips .on { background: #6a3fd0; color: #fff; }
 .ill--feed .fb__stars i { color: #3a3146; }
 @keyframes fb-star { 0%, 8% { color: #3a3146; transform: scale(1); } 14% { color: #f0b06a; transform: scale(1.25); } 20%, 92% { color: #f0b06a; transform: none; } 100% { color: #3a3146; } }
+/* steps: straight phones, brighter glow like the original cards */
+.ill .ph { transform: none !important; }
+.ill::before { filter: blur(6px) brightness(.85) saturate(1.3) !important; }
+.ill .ph { box-shadow: 0 30px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(200,168,255,.3), 0 0 70px rgba(185,156,255,.45), 0 0 140px rgba(240,176,106,.25) !important; }
+/* background glow only, no second phone shape */
+.ill::before { filter: blur(38px) brightness(.95) saturate(1.4) !important; inset: -14% !important; }
+.ill { background: radial-gradient(circle at 20% 25%, rgba(240,176,106,.35) 0 2px, transparent 3px) 0 0 / 46px 52px, radial-gradient(circle at 70% 60%, rgba(255,214,140,.28) 0 1.5px, transparent 2.5px) 0 0 / 64px 70px, #0d0a10 !important; }
+.ill::before { mix-blend-mode: normal; opacity: .9; }
