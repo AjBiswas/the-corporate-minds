@@ -331,9 +331,14 @@ const CONFIG = {
   // already-decoded frames, cross-faded, so 24 fps reads as continuous.
   const lite = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.connection && navigator.connection.saveData);
   const small = matchMedia("(max-width: 900px)").matches;
-  const STEP = lite ? 2 : 1;
-  const FRAMES = 240, FRAME_DIR = lite ? "v2frames-m" : "v2frames";
-  const FRAME_SRC = i => `../images/${FRAME_DIR}/f_${String(i + 1).padStart(3, "0")}.webp`;
+  // Phones/tablets: 120 frames at 1280px (every 2nd frame), about a quarter of
+  // the memory of the desktop set. Desktop: all 240 frames at 1600px.
+  const phone = small || matchMedia("(pointer: coarse)").matches;
+  const STEP = phone || lite ? 2 : 1;
+  const FRAMES = 240;
+  const FRAME_SRC = i => phone || lite
+    ? `../images/v2frames-p/f_${String(Math.floor(i / 2) + 1).padStart(3, "0")}.webp`
+    : `../images/v2frames/f_${String(i + 1).padStart(3, "0")}.webp`;
   const canvas = $("#storyCanvas");
   const ctx = canvas.getContext("2d", { alpha: false });
   const imgs = new Array(FRAMES).fill(null);

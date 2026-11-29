@@ -110,9 +110,14 @@
   const FRAMES = 240;
   const lite = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.connection && navigator.connection.saveData);
   const small = matchMedia("(max-width: 900px)").matches;
-  const STEP = lite ? 2 : 1;
-  const set = lite ? "m" : "d";
-  const src = i => `../images/homeframes/${set}/f_${String(i + 1).padStart(3, "0")}.webp`;
+  // Phones/tablets: 120 frames at 1280px ("p" set = every 2nd frame), about a
+  // quarter of the memory of the desktop set, so the browser never falls behind
+  // painting. Desktop: all 240 frames at 1920px.
+  const phone = small || matchMedia("(pointer: coarse)").matches;
+  const STEP = phone || lite ? 2 : 1;
+  const src = i => phone || lite
+    ? `../images/homeframes/p/f_${String(Math.floor(i / 2) + 1).padStart(3, "0")}.webp`
+    : `../images/homeframes/d/f_${String(i + 1).padStart(3, "0")}.webp`;
   const imgs = new Array(FRAMES).fill(null);
   // tall screens: a tiny copy of the frame behind the canvas, blurred by CSS
   // (on the GPU), so the picture melts into its own colours
