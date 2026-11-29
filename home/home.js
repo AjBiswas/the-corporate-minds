@@ -117,7 +117,13 @@
   // painting. Desktop: all 240 frames at 1920px.
   const phone = small || matchMedia("(pointer: coarse)").matches;
   const STEP = phone || lite ? 2 : 1;
-  const src = i => phone || lite
+  // Upright phones get their own portrait film (720x1280, "m" set), drawn
+  // full screen; landscape phones/tablets keep the wide "p" set.
+  const portrait = phone && innerHeight > innerWidth;
+  if (portrait) story.classList.add("is-portrait");
+  const src = i => portrait
+    ? `../images/homeframes/m/f_${String(Math.floor(i / 2) + 1).padStart(3, "0")}.webp`
+    : phone || lite
     ? `../images/homeframes/p/f_${String(Math.floor(i / 2) + 1).padStart(3, "0")}.webp`
     : `../images/homeframes/d/f_${String(i + 1).padStart(3, "0")}.webp`;
   const imgs = new Array(FRAMES).fill(null);
@@ -207,7 +213,7 @@
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     const im = imgs[k];
     let w, h, x, y;
-    if (cw / ch < 1) {
+    if (cw / ch < 1 && !portrait) {
       // tall screens: fit the frame into the space between the top and the
       // text block (measured live, so it adapts to every screen size); show the
       // whole scene while the two men are apart, zoom onto the brain as it forms
@@ -227,7 +233,7 @@
       const s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
       w = im.naturalWidth * s; h = im.naturalHeight * s; x = (cw - w) / 2; y = (ch - h) / 2;
     }
-    const tall = cw / ch < 1;
+    const tall = cw / ch < 1 && !portrait;
     if (tall) {
       ctx.clearRect(0, 0, cw, ch);
       ctx.drawImage(im, x, y, w, h);

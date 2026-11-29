@@ -438,3 +438,8 @@ html, body { background-color: #0b0a0e; }
   .opening__title { font-size: clamp(34px, 11vw, 56px); white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { .opening { display: none; } }
+
+/* Upright phones: the portrait film fills the screen; the brain sits in the
+   middle, so the opening title goes below it, over the dark floor */
+.story.is-portrait .opening { justify-content: flex-end; padding-top: 0; padding-bottom: calc(13vh + env(safe-area-inset-bottom, 0px)); }
+.story.is-portrait .opening__logo { display: none; }
