@@ -367,3 +367,8 @@ body:not(.nav-on) .nav { transform: translateY(-110%); }
 @media (max-aspect-ratio: 1/1) {
   .story__shade { background: linear-gradient(0deg, rgba(11, 10, 14, .96) 0%, rgba(11, 10, 14, .85) 30%, transparent 58%); }
 }
+
+/* "Skip intro" target without JS: the last shot of the intro
+   (story height minus two screens, at 95%), minus the page's scroll padding */
+.intro-end { position: absolute; left: 0; width: 1px; height: 1px; top: calc((360vh - 200vh) * .95 + 80px); }
+@media (max-width: 720px) { .intro-end { top: calc((330vh - 200vh) * .95 + 80px); } }
