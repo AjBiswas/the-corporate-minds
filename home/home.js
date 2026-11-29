@@ -265,7 +265,7 @@
   const VH = () => vhProbe.offsetHeight || innerHeight;
   // ---- Opening loop: frames LOOP_A..LOOP_B ping-pong at ~20 fps ----
   const openingEl = document.getElementById("opening");
-  let atTop = true, loopRaf = 0, loopT0 = 0;
+  let atTop = true, loopOn = true, loopRaf = 0, loopT0 = 0;
   // Only frames that exist in the loaded set are used (every 2nd on phones),
   // at an even pace, with a soft cross-fade between neighbours so it plays
   // smoothly. It waits until the whole loop is loaded and decoded, and redraws
@@ -273,7 +273,7 @@
   const LOOP_N = Math.floor((LOOP_B - LOOP_A) / STEP);
   let lastLoop = LOOP_A, loopDrawAt = 0;
   const loopTick = t => {
-    if (!atTop) { loopRaf = 0; return; }
+    if (!loopOn) { loopRaf = 0; return; }
     loopRaf = requestAnimationFrame(loopTick);
     if (t - loopDrawAt < 32) return;
     loopDrawAt = t;
@@ -286,7 +286,7 @@
   };
   const startLoop = () => { if (!loopRaf) { loopT0 = performance.now(); loopRaf = requestAnimationFrame(loopTick); } };
   const stopLoop = () => { if (loopRaf) { cancelAnimationFrame(loopRaf); loopRaf = 0; } };
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stopLoop(); else if (atTop) startLoop(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopLoop(); else if (loopOn) startLoop(); });
 
   // split the title into letters for the write-in animation
   document.querySelectorAll("[data-split]").forEach(el => {
@@ -314,13 +314,18 @@
     // fade through dark from the opening loop into the story: the first few
     // percent of scroll hold the loop's last frame while it dims, then the
     // story frames come up out of the dark
-    const BRIDGE = 0.045;
+    // 0..B1: the glowing loop keeps playing while it fades to black;
+    // the cut to the story happens in full black; B1..B2: the story comes
+    // up out of the dark, then plays with the scroll as before
+    const B1 = 0.05, B2 = 0.1;
     let bridgeDim = 0;
-    if (atTop) startLoop();
+    loopOn = !reduced && p < B1;
+    if (loopOn) { startLoop(); bridgeDim = atTop ? 0.45 : 0.45 + (p / B1) * 0.55; }
     else {
       stopLoop();
-      if (p < BRIDGE) { wantIdx = Math.round(START + p * (FRAMES - 1 - START)); wantIdx -= wantIdx % STEP; draw(wantIdx); bridgeDim = 0.45 + Math.sin(p / BRIDGE * Math.PI) * 0.35; }
-      else { wantIdx = Math.round(START + p * (FRAMES - 1 - START)); wantIdx -= wantIdx % STEP; draw(wantIdx); bridgeDim = Math.max(0, 1 - (p - BRIDGE) / 0.05); }
+      wantIdx = Math.round(START + clamp01((p - B1) / (1 - B1)) * (FRAMES - 1 - START)); wantIdx -= wantIdx % STEP;
+      draw(wantIdx);
+      bridgeDim = clamp01(1 - (p - B1) / (B2 - B1));
     }
     if (openingEl) {
       const o = reduced ? 0 : Math.max(0, 1 - p * 18);
@@ -328,7 +333,7 @@
       openingEl.style.transform = `translate3d(0, ${(-p * 260).toFixed(1)}px, 0) scale(${(1 + p * 0.6).toFixed(3)})`;
       openingEl.style.visibility = o > 0 ? "visible" : "hidden";
     }
-    dimEl.style.opacity = Math.max(cover * 0.85, atTop ? 0.45 : bridgeDim).toFixed(3);
+    dimEl.style.opacity = Math.max(cover * 0.85, bridgeDim).toFixed(3);
     if (hintEl) hintEl.style.opacity = Math.max(0, 1 - p * 14).toFixed(3);
     story.classList.toggle("is-end", p > 0.74);
     document.body.classList.toggle("nav-on", p > 0.74 || y > max);
