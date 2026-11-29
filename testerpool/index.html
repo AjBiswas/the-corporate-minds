@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Corporate Minds Tester Pool</title>
+  <meta name="description" content="The Corporate Minds Tester Pool: test our app for 14 days and earn ₹1 a minute, up to ₹10 a day.">
+  <meta name="theme-color" content="#0a0806">
+  <link rel="icon" type="image/png" href="../images/brand/favicon.png">
+  <meta property="og:title" content="The Corporate Minds Tester Pool">
+  <meta property="og:description" content="15 seats. Test our app 5–10 minutes a day for 14 days and earn up to ₹140.">
+  <meta property="og:image" content="../images/hero.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="../images/story-v2-poster.jpg" as="image">
+  <link rel="preload" href="../images/v2frames/f_001.webp" as="image">
+  <link rel="stylesheet" href="styles.css?v=20261201i">
+</head>
+<body>
+  <a class="skip" href="#join">Skip to the sign-up form</a>
+
+  <!-- Cinematic intro: letterbox bars open on load -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro__bar intro__bar--top"></div>
+    <div class="intro__bar intro__bar--bottom"></div>
+    <p class="intro__credit"><span data-bind="studio"></span> presents</p>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="../home/" aria-label="The Corporate Minds home"><img src="../images/brand/logo-brain.png" alt="" width="40" height="35"><span>The corporate <b>minds</b></span><em>Tester Pool</em></a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="../home/">Home</a>
+      <a href="#app">Now testing</a>
+      <a href="#job">How it works</a>
+      <a href="#score">Reward pool</a>
+      <a href="#crew">Seats</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn--small" href="#join">Claim a seat</a>
+  </header>
+
+  <main id="top">
+    <!-- ============ SCROLL STORY (replaces the old hero) ============
+         Scroll seeks images/story-scrub.mp4 (made from images/story.mp4,
+         see README for the ffmpeg command). -->
+    <section class="story" id="story" aria-labelledby="hero-title">
+      <span id="intro-end" class="intro-end" aria-hidden="true"></span>
+      <div class="story__stage">
+        <canvas class="story__glow" id="framesGlow" aria-hidden="true"></canvas>
+        <div class="story__cam" id="storyCam">
+<canvas class="story__video" id="storyCanvas" aria-hidden="true"></canvas>
+        </div>
+        <div class="story__dim" id="storyDim" aria-hidden="true"></div>
+        <div class="story__sparks" id="sparks" aria-hidden="true"></div>
+        <div class="story__shade" aria-hidden="true"></div>
+
+        <!-- Text beats: data-in / data-out are scroll progress 0..1 -->
+        <div class="beats">
+          <p class="beat beat--card" data-in="0" data-out=".12"><span class="beat__kicker">The Corporate Minds presents</span><span class="beat__title">Every app starts as a beta.</span><span class="beat__sub">Before launch, it needs real people.</span></p>
+          <p class="beat beat--card" data-in=".15" data-out=".27"><span class="beat__title">You test it.</span><span class="beat__sub">Every screen, every flow, every button.</span></p>
+          <p class="beat beat--card" data-in=".3" data-out=".41"><span class="beat__title">You find the bugs.</span><span class="beat__sub">Every crash, glitch and confusing moment.</span></p>
+          <p class="beat beat--center beat--big" data-in=".44" data-out=".57" data-dim=".55"><span class="beat__kicker">Every bug fills the pool</span><span class="money countup" data-countup="pool"></span></p>
+          <p class="beat beat--card" data-in=".6" data-out=".72"><span class="beat__title">Shared by just <span data-bind="totalSlots"></span> testers.</span><span class="beat__sub"><span data-bind="rate"></span> for every minute you test.</span></p>
+
+          <div class="beat beat--final hero__content" data-in=".77" data-out="1.01">
+            <p class="eyebrow"><span data-bind="appName"></span> · Tester Pool</p>
+            <h1 id="hero-title" class="final__title">Test the app.<br>Share the reward.</h1>
+            <p class="hero__lede">Only <strong data-bind="totalSlots"></strong> testers. Test our app <span data-bind="minMinutes"></span>–<span data-bind="maxMinutes"></span> minutes a day for <span data-bind="testDays"></span> days and earn <strong class="hl" data-bind="rate"></strong> a minute, up to <strong class="hl" data-bind="shareFormatted"></strong>.</p>
+            <div class="hero__cta">
+              <a class="btn btn--primary" href="#join">Claim your seat</a>
+              <a class="btn btn--ghost" href="#job">How it works</a>
+            </div>
+            <dl class="stats">
+              <div class="stat"><dt>Seats left</dt><dd><span data-bind="slotsLeft"></span><small>/<span data-bind="totalSlots"></span></small></dd></div>
+              <div class="stat"><dt>You earn up to</dt><dd data-bind="shareFormatted"></dd></div>
+              <div class="stat">
+                <dt>Sign-ups close in</dt>
+                <dd class="countdown"><span data-cd="d">00</span><small>d</small> <span data-cd="h">00</span><small>h</small> <span data-cd="m">00</span><small>m</small> <span data-cd="s">00</span><small>s</small></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <div class="scroll-hint" id="scrollHint" aria-hidden="true"><span class="track"><i></i></span><span>Scroll to see the reward</span></div>
+        <a class="skip-story" href="#intro-end">Skip intro</a>
+      </div>
+    </section>
+
+    <!-- Bug chase: a tester with a fly swatter chasing a bug (outlined cartoon) -->
+    <div class="bugband" aria-hidden="true">
+      <div class="bugchase">
+        <svg class="tester" width="47" height="46" viewBox="0 -24 110 107">
+          <circle cx="46" cy="14" r="10"/>
+          <circle cx="50" cy="12" r="1.6" class="dot"/>
+          <path d="M45 7 l8 2"/>
+          <circle cx="54" cy="18" r="2"/>
+          <path d="M45 24 L40 60"/>
+          <path d="M44 34 L28 46 L22 40"/>
+          <g class="swat">
+            <path d="M44 32 L64 26"/>
+            <path d="M64 26 L84 6"/>
+            <rect x="78" y="-12" width="18" height="18" rx="4" transform="rotate(45 87 -3)"/>
+            <path d="M81 -4 L93 -2 M86 -9 L88 3" />
+          </g>
+          <path class="legs-a" d="M40 60 L54 82 L62 80"/>
+          <path class="legs-b" d="M40 60 L28 82 L20 84"/>
+          <path class="speed" d="M8 30 L-6 30 M10 44 L-2 44 M12 58 L2 58"/>
+        </svg>
+        <span class="bugwrap bugwrap--1">
+          <svg class="bug" width="25" height="16" viewBox="0 0 70 44">
+            <path class="speed" d="M4 20 L-8 20 M6 28 L-4 28"/>
+            <ellipse cx="28" cy="26" rx="15" ry="10"/>
+            <path d="M28 16 L28 36"/>
+            <circle cx="47" cy="22" r="7"/>
+            <circle cx="50" cy="20" r="1.5" class="dot"/>
+            <path d="M51 16 Q56 6 64 8 M48 15 Q50 4 56 1"/>
+            <path class="legs-a" d="M20 33 L14 42 M30 35 L30 43 M38 33 L44 42"/>
+            <path class="legs-b" d="M18 31 L10 38 M28 35 L24 43 M36 32 L40 41"/>
+          </svg>
+          <svg class="coin" width="20" height="20" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="17"/>
+            <circle cx="20" cy="20" r="12" class="rim"/>
+            <path d="M12 24 L13 15 L17 19 L20 13 L23 19 L27 15 L28 24 Z" class="crown"/>
+          </svg>
+          <svg class="poof" width="34" height="34" viewBox="0 0 34 34">
+            <path d="M17 2 V8 M17 26 V32 M2 17 H8 M26 17 H32 M6 6 L10 10 M24 24 L28 28 M28 6 L24 10 M6 28 L10 24"/>
+          </svg>
+        </span>
+        <span class="bugwrap bugwrap--2">
+          <svg class="bug" width="25" height="16" viewBox="0 0 70 44">
+            <path class="speed" d="M4 20 L-8 20 M6 28 L-4 28"/>
+            <ellipse cx="28" cy="26" rx="15" ry="10"/>
+            <path d="M28 16 L28 36"/>
+            <circle cx="47" cy="22" r="7"/>
+            <circle cx="50" cy="20" r="1.5" class="dot"/>
+            <path d="M51 16 Q56 6 64 8 M48 15 Q50 4 56 1"/>
+            <path class="legs-a" d="M20 33 L14 42 M30 35 L30 43 M38 33 L44 42"/>
+            <path class="legs-b" d="M18 31 L10 38 M28 35 L24 43 M36 32 L40 41"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <!-- ============ NOW TESTING (change CONFIG.currentApp in script.js per campaign) ============ -->
+    <section id="app" class="section app" aria-labelledby="app-title">
+      <div class="wrap app__grid">
+        <div class="app__copy">
+          <p class="eyebrow">Now testing</p>
+          <div class="app__id">
+            <img class="app__icon" data-app="icon" src="../images/brand/logo-brain.png" alt="" width="72" height="72">
+            <div>
+              <h2 id="app-title" class="app__name" data-app="name"></h2>
+              <p class="app__dev">by <span data-bind="studio"></span> · Closed testing on Google Play</p>
+            </div>
+          </div>
+          <p class="lede app__tagline" data-app="tagline"></p>
+          <ul class="app__facts">
+            <li><span>Platform</span><b data-app="platform"></b></li>
+            <li><span>Test length</span><b><span data-bind="testDays"></span> days</b></li>
+            <li><span>Seats</span><b data-bind="totalSlots"></b></li>
+            <li><span>You earn up to</span><b class="gold" data-bind="shareFormatted"></b></li>
+          </ul>
+          <div class="hero__cta">
+            <a class="btn btn--primary" href="#join">Claim a seat</a>
+            <a class="btn btn--ghost" data-app="play" href="#join" target="_blank" rel="noopener">View on Google Play</a>
+          </div>
+        </div>
+        <div class="app__phones clip-reveal">
+          <figure class="phone phone--back"><img data-app-screen="1" src="" alt="" width="600" height="1067" loading="lazy"></figure>
+          <figure class="phone phone--front"><img data-app-screen="0" src="" alt="" width="600" height="1067" loading="lazy"></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE JOB ============ -->
+    <section id="job" class="section job" aria-labelledby="job-title">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow">How it works</p>
+          <h2 id="job-title" class="h2 reveal-up">Three steps.<br><span class="outline">One reward.</span></h2>
+        </header>
+
+        <div class="missions">
+          <article class="mission clip-reveal">
+            <div class="mission__img" style="--img: var(--img-mission-1)"></div>
+            <div class="mission__body">
+              <p class="mission__num">Step 01</p>
+              <h3>Install</h3>
+              <p>Get the beta build on your phone and explore every screen and flow.</p>
+            </div>
+          </article>
+          <article class="mission clip-reveal" style="--delay: .15s">
+            <div class="mission__img" style="--img: var(--img-mission-2)"></div>
+            <div class="mission__body">
+              <p class="mission__num">Step 02</p>
+              <h3>Test</h3>
+              <p>Find bugs, crashes and confusing moments. Report each one with a screenshot.</p>
+            </div>
+          </article>
+          <article class="mission clip-reveal" style="--delay: .3s">
+            <div class="mission__img" style="--img: var(--img-mission-3)"></div>
+            <div class="mission__body">
+              <p class="mission__num">Step 03</p>
+              <h3>Share feedback</h3>
+              <p>Fill a short form and tell us what to fix before launch.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE SCORE ============ -->
+    <section id="score" class="section score" aria-labelledby="score-title">
+      <div class="score__bg" aria-hidden="true"></div>
+      <div class="wrap score__grid">
+        <div class="score__copy">
+          <p class="eyebrow">The reward pool</p>
+          <h2 id="score-title" class="h2 reveal-up">The pool holds<br><span class="money countup" data-countup="pool"></span></h2>
+          <p class="lede"><strong data-bind="rate"></strong> for every minute you test, up to <strong data-bind="maxPerDay"></strong> a day, for <strong data-bind="testDays"></strong> days. <strong data-bind="totalSlots"></strong> testers × <strong data-bind="shareFormatted"></strong> each makes the pool.</p>
+          <div class="share">
+            <p class="share__label">Most one tester can earn</p>
+            <p class="share__value"><span data-bind="shareFormatted"></span> <small>in <span data-bind="testDays"></span> days</small></p>
+          </div>
+          <ol class="payrules">
+            <li><b><span data-bind="rate"></span> a minute.</b> Every minute you spend testing the app counts.</li>
+            <li><b>Up to <span data-bind="maxMinutes"></span> minutes a day.</b> The most you earn in a day is <span data-bind="maxPerDay"></span>, even if you test longer.</li>
+            <li><b>At least <span data-bind="minMinutes"></span> minutes a day.</b> A day with less than <span data-bind="minMinutes"></span> minutes pays nothing.</li>
+            <li><b><span data-bind="testDays"></span> days.</b> Test every day to earn the most: <span data-bind="shareFormatted"></span>.</li>
+          </ol>
+          <table class="payeg" aria-label="Examples">
+            <tr><th>You test</th><td>3 min</td><td>5 min</td><td>8 min</td><td>10 min</td><td>25 min</td></tr>
+            <tr><th>You earn that day</th><td>₹0</td><td>₹5</td><td>₹8</td><td>₹10</td><td>₹10</td></tr>
+          </table>
+        </div>
+
+        <!-- Vault split visual: pool flows into 15 shares -->
+        <div class="vault clip-reveal" aria-hidden="true">
+          <div class="vault__core">
+            <span class="vault__amount" data-bind="poolFormatted"></span>
+            <span class="vault__ring"></span>
+            <span class="vault__ring vault__ring--2"></span>
+          </div>
+          <div class="vault__shares" id="vaultShares"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE CREW (slots) ============ -->
+    <section id="crew" class="section crew" aria-labelledby="crew-title">
+      <div class="wrap">
+        <header class="section__head section__head--row">
+          <div>
+            <p class="eyebrow">The seats</p>
+            <h2 id="crew-title" class="h2 reveal-up">Only <span class="hl" data-bind="totalSlots"></span> seats<br>in the pool.</h2>
+          </div>
+          <div class="progress" role="img" aria-label="Slots filled">
+            <div class="progress__meta"><span><b data-bind="claimedSlots"></b> claimed</span><span><b data-bind="slotsLeft"></b> open</span></div>
+            <div class="progress__bar"><span class="progress__fill"></span></div>
+          </div>
+        </header>
+        <ol class="slots" id="slots"></ol>
+      </div>
+    </section>
+
+    <!-- ============ THE PLAN ============ -->
+    <section class="section plan" aria-labelledby="plan-title">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow">Timeline</p>
+          <h2 id="plan-title" class="h2 reveal-up">From sign-up<br><span class="outline">to payout.</span></h2>
+        </header>
+        <ol class="timeline">
+          <li class="timeline__step reveal-up"><span class="timeline__n">01</span><h3>Sign up</h3><p>Fill the form below. Takes one minute.</p></li>
+          <li class="timeline__step reveal-up" style="--delay:.1s"><span class="timeline__n">02</span><h3>Get the build</h3><p>We send your invite and install link by email.</p></li>
+          <li class="timeline__step reveal-up" style="--delay:.2s"><span class="timeline__n">03</span><h3>Test the app</h3><p><span data-bind="minMinutes"></span>–<span data-bind="maxMinutes"></span> minutes a day, for <span data-bind="testDays"></span> days, on your own phone.</p></li>
+          <li class="timeline__step reveal-up" style="--delay:.3s"><span class="timeline__n">04</span><h3>Get paid</h3><p>Your earnings for all <span data-bind="testDays"></span> days are paid once testing ends.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ JOIN ============ -->
+    <section id="join" class="section join" aria-labelledby="join-title">
+      <div class="join__bg" aria-hidden="true"></div>
+      <div class="wrap join__grid">
+        <div class="join__copy">
+          <p class="eyebrow">Join the pool</p>
+          <h2 id="join-title" class="h2 reveal-up">Claim<br>your <span class="script">seat</span></h2>
+          <p class="lede"><b data-bind="slotsLeft"></b> of <b data-bind="totalSlots"></b> seats still open. When they're gone, they're gone.</p>
+        </div>
+
+        <form class="dossier clip-reveal" id="joinForm" novalidate>
+          <div class="dossier__stamp" aria-hidden="true">Private</div>
+          <p class="dossier__title">Seat <span>#<span id="dossierNo">000</span></span></p>
+
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required>
+            <p class="field__err" id="err-name"></p>
+          </div>
+          <div class="field">
+            <label for="f-email">Google account email <small class="hint">The Gmail you use on Google Play. We add it to the testers list.</small></label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required>
+            <p class="field__err" id="err-email"></p>
+          </div>
+          <div class="field">
+            <span class="label" id="device-label">Your Android version</span>
+            <div class="chips" role="radiogroup" aria-labelledby="device-label">
+              <label class="chip"><input type="radio" name="device" value="android-12-plus" required><span>Android 12 or newer</span></label>
+              <label class="chip"><input type="radio" name="device" value="android-older"><span>Older Android</span></label>
+            </div>
+            <p class="field__err" id="err-device"></p>
+          </div>
+          <div class="field">
+            <label for="f-note">Why you? <small>(optional)</small></label>
+            <textarea id="f-note" name="note" rows="3"></textarea>
+          </div>
+          <label class="check">
+            <input type="checkbox" name="agree" required>
+            <span>I'll test for <span data-bind="testDays"></span> days and send honest feedback.</span>
+          </label>
+          <p class="field__err" id="err-agree"></p>
+
+          <button class="btn btn--primary btn--block" type="submit" id="submitBtn">Claim my seat</button>
+          <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section id="faq" class="section faq" aria-labelledby="faq-title">
+      <div class="wrap faq__grid">
+        <h2 id="faq-title" class="h2 reveal-up">Questions<br><span class="outline">before you join</span></h2>
+        <div class="faq__list">
+          <details><summary>How is the pay worked out?</summary><p>You earn <span data-bind="rate"></span> for each minute you test, counted per day. A day counts up to <span data-bind="maxMinutes"></span> minutes (<span data-bind="maxPerDay"></span>). A day under <span data-bind="minMinutes"></span> minutes pays nothing. Over <span data-bind="testDays"></span> days the most you can earn is <span data-bind="shareFormatted"></span>.</p></details>
+          <details><summary>What if all seats are taken?</summary><p>Sign up anyway. You join the waitlist and get the next seat if a tester drops out.</p></details>
+          <details><summary>What phone do I need?</summary><p>An Android phone with Google Play. Apps are tested through Google Play, so iPhones can't join this round.</p></details>
+          <details><summary>How much time does it take?</summary><p><span data-bind="minMinutes"></span>–<span data-bind="maxMinutes"></span> minutes a day for <span data-bind="testDays"></span> days. Anything over <span data-bind="maxMinutes"></span> minutes is welcome but not paid.</p></details>
+          <details><summary>How do I get paid?</summary><p>We contact you by email after testing ends to arrange payment.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__big">See you in the pool.</p>
+    <p class="footer__tag"><span>CODE.</span> <span>CREATE.</span> <span>ELEVATE.</span></p>
+    <div class="footer__row">
+      <span>© <span id="year"></span> <span data-bind="studio"></span></span>
+    </div>
+  </footer>
+
+  <script src="script.js?v=20261201i"></script>
+</body>
+</html>
