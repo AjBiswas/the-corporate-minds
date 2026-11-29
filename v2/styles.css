@@ -1460,3 +1460,17 @@ html { scrollbar-width: thin; scrollbar-color: rgba(226, 162, 204, .55) transpar
 }
 /* the header is hidden while the intro plays, so "Skip intro" sits at the top */
 .skip-story { top: calc(14px + env(safe-area-inset-top, 0px)) !important; }
+
+/* =========================================================
+   SCROLL HINT (as on the reference pages): a mouse with a
+   rolling wheel and a line of text; fades out once scrolling starts
+   ========================================================= */
+.scroll-hint { position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(3.2vh + env(safe-area-inset-bottom, 0px)); margin-inline: auto; width: max-content;
+  display: flex; align-items: center; gap: .7rem; font: 500 14px var(--f, "Poppins", system-ui, sans-serif); letter-spacing: .04em; color: #f3eefb;
+  text-shadow: 0 1px 12px rgba(11, 10, 14, .85); pointer-events: none; animation: hint-in .8s ease 1s both; }
+.scroll-hint .track { width: 22px; height: 36px; border: 2px solid currentColor; border-radius: 12px; display: flex; justify-content: center; padding-top: 6px; flex: none; }
+.scroll-hint .track i { width: 3px; height: 8px; border-radius: 2px; background: currentColor; animation: hint-wheel 1.6s ease-in-out infinite; }
+@keyframes hint-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes hint-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+@media (max-width: 720px) { .scroll-hint { font-size: 13px; bottom: calc(2.2vh + env(safe-area-inset-bottom, 0px)); } .scroll-hint .track { width: 20px; height: 32px; } }
+@media (prefers-reduced-motion: reduce) { .scroll-hint, .scroll-hint .track i { animation: none; } }

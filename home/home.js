@@ -98,6 +98,7 @@
   const canvas = document.getElementById("storyCanvas");
   const ctx = canvas.getContext("2d", { alpha: false });
   const dimEl = document.getElementById("storyDim");
+  const hintEl = document.getElementById("scrollHint");
   const beats = [...story.querySelectorAll(".beat")];
   const finalBeat = story.querySelector(".beat--final");
   const firstCard = story.querySelector(".beat--card");
@@ -186,6 +187,7 @@
     const cover = reduced ? 0 : clamp01((y - max) / vh);
     draw(Math.round(p * (FRAMES - 1)));
     dimEl.style.opacity = cover.toFixed(3);
+    if (hintEl) hintEl.style.opacity = Math.max(0, 1 - p * 14).toFixed(3);
     story.classList.toggle("is-end", p > 0.78);
     document.body.classList.toggle("nav-on", p > 0.78 || y > max);
     beats.forEach(b => {

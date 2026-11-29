@@ -290,6 +290,7 @@ const CONFIG = {
   const sparks = $("#sparks");
   const cam = $("#storyCam");
   const dimEl = $("#storyDim");
+  const hintEl = $("#scrollHint");
   const glow = $("#framesGlow");
   const gctx = glow.getContext("2d");
   glow.width = 32; glow.height = 18;
@@ -407,6 +408,7 @@ const CONFIG = {
     // overlays
     sparks.style.opacity = (clamp01((p - 0.36) / 0.05) * 0.8).toFixed(3);
     story.classList.toggle("is-end", p > 0.78);
+    if (hintEl) hintEl.style.opacity = Math.max(0, 1 - p * 14).toFixed(3);
     document.body.classList.toggle("nav-on", p > 0.76);
 
     let dim = 0;
