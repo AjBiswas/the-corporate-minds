@@ -395,20 +395,39 @@ const CONFIG = {
   const ctx = canvas.getContext("2d", { alpha: false });
   const imgs = new Array(FRAMES).fill(null);
   let needDraw = true, lastDrawKey = "";
+  // Loader: the frame the scroll is on right now (and its neighbours) always
+  // jumps the queue, so the picture matches the scroll even while loading.
+  const requested = new Set();
+  let wantIdx = 0;
   const load = i => new Promise(res => {
+    if (i < 0 || i >= FRAMES || requested.has(i)) return res();
+    requested.add(i);
     const im = new Image();
     im.decoding = "async";
-    im.onload = () => { imgs[i] = im; needDraw = true; res(); if (!running) kick(); };
+    im.onload = () => { imgs[i] = im; if (Math.abs(i - wantIdx) <= STEP * 2) { needDraw = true; if (!running) kick(); } res(); };
     im.onerror = res;
     im.src = FRAME_SRC(i);
   });
-  // first frame, then every 8th (so any scroll position has something close), then the rest
+  const nextWanted = () => {
+    for (let d = 0; d <= STEP * 6; d += STEP) {
+      for (const k of [wantIdx + d, wantIdx - d]) {
+        const kk = Math.min(FRAMES - 1, Math.max(0, k - (k % STEP)));
+        if (!requested.has(kk)) return kk;
+      }
+    }
+    return -1;
+  };
   (async () => {
     await load(0);
     const order = [];
     for (let step of [8, 4, 2, 1]) for (let i = 0; i < FRAMES; i += Math.max(step, STEP)) if (!order.includes(i) && i) order.push(i);
-    const queue = order.slice();
-    const worker = async () => { while (queue.length) await load(queue.shift()); };
+    const worker = async () => {
+      for (;;) {
+        let k = nextWanted();
+        if (k < 0) { while (order.length && requested.has(order[0])) order.shift(); if (!order.length) return; k = order.shift(); }
+        await load(k);
+      }
+    };
     await Promise.all([worker(), worker(), worker(), worker()]);
   })();
   const nearest = (i, dir) => { for (let k = i; k >= 0 && k < FRAMES; k += dir) if (imgs[k]) return k; return -1; };
@@ -454,6 +473,7 @@ const CONFIG = {
   let shifted = false;
   const SOURCE_FPS = 24;
   const render = (p, rest = false) => {
+    wantIdx = Math.round(shownFrame);
     drawFrames(shownFrame);
 
     // camera

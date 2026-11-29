@@ -144,19 +144,40 @@
   let target = reduced ? 1 : 0, shown = -1, needDraw = true, queued = false;
 
   // load: first frame, then every 8th, 4th, 2nd, then the rest (4 at a time)
+  // Loader: the frame the scroll is on right now (and its neighbours) always
+  // jumps the queue, so the picture matches the scroll even while loading.
+  const requested = new Set();
+  let wantIdx = START;
   const load = i => new Promise(res => {
+    if (i < 0 || i >= FRAMES || requested.has(i)) return res();
+    requested.add(i);
     const im = new Image();
     im.decoding = "async";
-    im.onload = () => { imgs[i] = im; needDraw = true; schedule(); res(); };
+    im.onload = () => { imgs[i] = im; if (Math.abs(i - wantIdx) <= STEP * 2) { needDraw = true; schedule(); } res(); };
     im.onerror = res;
     im.src = src(i);
   });
+  const nextWanted = () => {
+    for (let d = 0; d <= STEP * 6; d += STEP) {
+      for (const k of [wantIdx + d, wantIdx - d]) {
+        const kk = Math.min(FRAMES - 1, Math.max(0, k - (k % STEP)));
+        if (!requested.has(kk)) return kk;
+      }
+    }
+    return -1;
+  };
   (async () => {
     await load(reduced ? FRAMES - 1 : START);
     const order = [];
     for (let i = LOOP_A; i <= LOOP_B; i += STEP) order.push(i);   // the opening loop first
     for (const step of [8, 4, 2, 1]) for (let i = 0; i < FRAMES; i += Math.max(step, STEP)) if (i && !order.includes(i)) order.push(i);
-    const work = async () => { while (order.length) await load(order.shift()); };
+    const work = async () => {
+      for (;;) {
+        let k = nextWanted();
+        if (k < 0) { while (order.length && requested.has(order[0])) order.shift(); if (!order.length) return; k = order.shift(); }
+        await load(k);
+      }
+    };
     await Promise.all([work(), work(), work(), work()]);
   })();
 
@@ -273,8 +294,8 @@
     if (atTop) startLoop();
     else {
       stopLoop();
-      if (p < BRIDGE) { draw(lastLoop); bridgeDim = 0.45 + (p / BRIDGE) * 0.55; }
-      else { draw(Math.round(START + p * (FRAMES - 1 - START))); bridgeDim = Math.max(0, 1 - (p - BRIDGE) / 0.05); }
+      if (p < BRIDGE) { wantIdx = Math.round(START + p * (FRAMES - 1 - START)); draw(wantIdx); bridgeDim = 0.45 + Math.sin(p / BRIDGE * Math.PI) * 0.35; }
+      else { wantIdx = Math.round(START + p * (FRAMES - 1 - START)); draw(wantIdx); bridgeDim = Math.max(0, 1 - (p - BRIDGE) / 0.05); }
     }
     if (openingEl) {
       const o = reduced ? 0 : Math.max(0, 1 - p * 18);
