@@ -153,11 +153,16 @@
     requested.add(i);
     const im = new Image();
     im.decoding = "async";
-    im.onload = () => { imgs[i] = im; if (Math.abs(i - wantIdx) <= STEP * 2) { needDraw = true; schedule(); } res(); };
-    im.onerror = res;
     im.src = src(i);
+    // decode off the main thread before the frame is ever drawn, so drawing
+    // it never stalls a paint (that was the stutter on phones)
+    const ready = im.decode ? im.decode() : new Promise((ok, no) => { im.onload = ok; im.onerror = no; });
+    ready.then(() => { imgs[i] = im; if (Math.abs(i - wantIdx) <= STEP * 2) { needDraw = true; schedule(); } res(); }, res);
   });
+  const loopReady = () => { for (let i = LOOP_A; i <= LOOP_B; i += STEP) if (!imgs[i]) return false; return true; };
   const nextWanted = () => {
+    if (atTop && !loopReady()) return -1;   // at the top the opening loop loads first
+
     for (let d = 0; d <= STEP * 6; d += STEP) {
       for (const k of [wantIdx + d, wantIdx - d]) {
         const kk = Math.min(FRAMES - 1, Math.max(0, k - (k % STEP)));
@@ -167,7 +172,7 @@
     return -1;
   };
   (async () => {
-    await load(reduced ? FRAMES - 1 : START);
+    await load(reduced ? FRAMES - 1 : scrollY - story.offsetTop <= 2 ? LOOP_A : START);
     const order = [];
     for (let i = LOOP_A; i <= LOOP_B; i += STEP) order.push(i);   // the opening loop first
     for (const step of [8, 4, 2, 1]) for (let i = 0; i < FRAMES; i += Math.max(step, STEP)) if (i && !order.includes(i)) order.push(i);
@@ -188,12 +193,17 @@
     }
     return -1;
   };
-  const draw = idx => {
+  let shownBlend = "";
+  // bIdx/alpha: optional second frame faded over the first (opening loop only)
+  const draw = (idx, bIdx = -1, alpha = 0) => {
     const k = nearestLoaded(idx);
     if (k < 0) return;
+    const imB = bIdx >= 0 && alpha > 0.02 ? imgs[bIdx] : null;
+    const blendKey = imB ? bIdx + ":" + alpha.toFixed(2) : "";
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const cw = Math.round(canvas.clientWidth * dpr), ch = Math.round(canvas.clientHeight * dpr);
-    if (k === shown && !needDraw && canvas.width === cw) return;
+    if (k === shown && blendKey === shownBlend && !needDraw && canvas.width === cw) return;
+    shownBlend = blendKey;
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     const im = imgs[k];
     let w, h, x, y;
@@ -221,6 +231,7 @@
     if (tall) {
       ctx.clearRect(0, 0, cw, ch);
       ctx.drawImage(im, x, y, w, h);
+      if (imB) { ctx.globalAlpha = alpha; ctx.drawImage(imB, x, y, w, h); ctx.globalAlpha = 1; }
       paintGlow(im, k);
       // feather the frame's top and bottom (and sides when narrower than the screen)
       const pct = v => (v / ch * 100).toFixed(2) + "%";
@@ -233,6 +244,7 @@
       canvas.style.setProperty("--s1", side);
     } else {
       ctx.drawImage(im, x, y, w, h);
+      if (imB) { ctx.globalAlpha = alpha; ctx.drawImage(imB, x, y, w, h); ctx.globalAlpha = 1; }
     }
     story.classList.toggle("is-tall", tall);
     shown = k; needDraw = k !== idx;   // keep trying until the exact frame is in
@@ -248,16 +260,23 @@
   // ---- Opening loop: frames LOOP_A..LOOP_B ping-pong at ~20 fps ----
   const openingEl = document.getElementById("opening");
   let atTop = true, loopRaf = 0, loopT0 = 0;
-  const loopFrame = t => {
-    const span = LOOP_B - LOOP_A, step = Math.floor((t - loopT0) / 50) % (span * 2);
-    return LOOP_A + (step <= span ? step : span * 2 - step);
-  };
-  let lastLoop = LOOP_A;
+  // Only frames that exist in the loaded set are used (every 2nd on phones),
+  // at an even pace, with a soft cross-fade between neighbours so it plays
+  // smoothly. It waits until the whole loop is loaded and decoded, and redraws
+  // at most ~30 times a second to keep the CPU quiet.
+  const LOOP_N = Math.floor((LOOP_B - LOOP_A) / STEP);
+  let lastLoop = LOOP_A, loopDrawAt = 0;
   const loopTick = t => {
     if (!atTop) { loopRaf = 0; return; }
-    lastLoop = loopFrame(t);
-    draw(lastLoop);
     loopRaf = requestAnimationFrame(loopTick);
+    if (t - loopDrawAt < 32) return;
+    loopDrawAt = t;
+    if (!loopReady()) { loopT0 = t; draw(imgs[LOOP_A] ? LOOP_A : START); return; }
+    const m = ((t - loopT0) / (50 * STEP)) % (LOOP_N * 2);
+    const f = m <= LOOP_N ? m : LOOP_N * 2 - m;
+    const a = Math.min(LOOP_N - 1, Math.floor(f)), frac = f - a;
+    lastLoop = LOOP_A + a * STEP;
+    draw(lastLoop, lastLoop + STEP, frac);
   };
   const startLoop = () => { if (!loopRaf) { loopT0 = performance.now(); loopRaf = requestAnimationFrame(loopTick); } };
   const stopLoop = () => { if (loopRaf) { cancelAnimationFrame(loopRaf); loopRaf = 0; } };
@@ -294,8 +313,8 @@
     if (atTop) startLoop();
     else {
       stopLoop();
-      if (p < BRIDGE) { wantIdx = Math.round(START + p * (FRAMES - 1 - START)); draw(wantIdx); bridgeDim = 0.45 + Math.sin(p / BRIDGE * Math.PI) * 0.35; }
-      else { wantIdx = Math.round(START + p * (FRAMES - 1 - START)); draw(wantIdx); bridgeDim = Math.max(0, 1 - (p - BRIDGE) / 0.05); }
+      if (p < BRIDGE) { wantIdx = Math.round(START + p * (FRAMES - 1 - START)); wantIdx -= wantIdx % STEP; draw(wantIdx); bridgeDim = 0.45 + Math.sin(p / BRIDGE * Math.PI) * 0.35; }
+      else { wantIdx = Math.round(START + p * (FRAMES - 1 - START)); wantIdx -= wantIdx % STEP; draw(wantIdx); bridgeDim = Math.max(0, 1 - (p - BRIDGE) / 0.05); }
     }
     if (openingEl) {
       const o = reduced ? 0 : Math.max(0, 1 - p * 18);
