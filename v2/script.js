@@ -83,8 +83,9 @@ const CONFIG = {
 
   // ---- Intro / load ----
   const start = () => requestAnimationFrame(() => document.body.classList.add("is-loaded"));
-  if (document.readyState === "complete") start(); else addEventListener("load", start);
-  setTimeout(start, 2500); // never wait forever on slow images
+  // open the curtain as soon as the page itself is ready; the video frames
+  // keep loading in the background, so there is no wait on slow connections
+  if (document.readyState !== "loading") start(); else addEventListener("DOMContentLoaded", start);
 
   addEventListener("scroll", () => {
     document.body.classList.toggle("is-scrolled", scrollY > 40);

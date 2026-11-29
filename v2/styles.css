@@ -1476,3 +1476,8 @@ html { scrollbar-width: thin; scrollbar-color: rgba(226, 162, 204, .55) transpar
 @media (prefers-reduced-motion: reduce) { .scroll-hint, .scroll-hint .track i { animation: none; } }
 
 .footer__row { justify-content: center; }
+
+/* faster opening: same curtain and credit, about half the time */
+.intro__bar { transition: transform .9s var(--ease) .45s; }
+.intro__credit { animation-duration: .9s; }
+.is-loaded .nav { transition-delay: 0s, 0s, 1s; }
