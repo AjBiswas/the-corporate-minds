@@ -1478,6 +1478,11 @@ html { scrollbar-width: thin; scrollbar-color: rgba(226, 162, 204, .55) transpar
 .footer__row { justify-content: center; }
 
 /* faster opening: same curtain and credit, about half the time */
-.intro__bar { transition: transform .9s var(--ease) .45s; }
-.intro__credit { animation-duration: .9s; }
+.intro__bar { transition: transform .9s var(--ease) 1s; }
+.intro__credit { animation-duration: 1.4s; }
 .is-loaded .nav { transition-delay: 0s, 0s, 1s; }
+
+/* credit: centred and on one line on every screen */
+.intro__credit { width: 100%; padding: 0 20px; text-align: center; white-space: nowrap; color: #e9dcff; }
+@media (max-width: 720px) { .intro__credit { font-size: 11px; letter-spacing: .28em; } }
+@keyframes credit { 0% { opacity: 0; letter-spacing: .14em; } 35% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; letter-spacing: .36em; } }
