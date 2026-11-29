@@ -109,6 +109,7 @@
   const firstCard = story.querySelector(".beat--card");
   const FRAMES = 240;
   const LOOP_A = 150, LOOP_B = 238;   // the brain forming and glowing
+  const START = 40;                   // the scroll story skips the still opening, starts as the light leaves their heads
   const lite = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.connection && navigator.connection.saveData);
   const small = matchMedia("(max-width: 900px)").matches;
   // Phones/tablets: 120 frames at 1280px ("p" set = every 2nd frame), about a
@@ -151,7 +152,7 @@
     im.src = src(i);
   });
   (async () => {
-    await load(reduced ? FRAMES - 1 : 0);
+    await load(reduced ? FRAMES - 1 : START);
     const order = [];
     for (let i = LOOP_A; i <= LOOP_B; i += STEP) order.push(i);   // the opening loop first
     for (const step of [8, 4, 2, 1]) for (let i = 0; i < FRAMES; i += Math.max(step, STEP)) if (i && !order.includes(i)) order.push(i);
@@ -230,9 +231,11 @@
     const span = LOOP_B - LOOP_A, step = Math.floor((t - loopT0) / 50) % (span * 2);
     return LOOP_A + (step <= span ? step : span * 2 - step);
   };
+  let lastLoop = LOOP_A;
   const loopTick = t => {
     if (!atTop) { loopRaf = 0; return; }
-    draw(loopFrame(t));
+    lastLoop = loopFrame(t);
+    draw(lastLoop);
     loopRaf = requestAnimationFrame(loopTick);
   };
   const startLoop = () => { if (!loopRaf) { loopT0 = performance.now(); loopRaf = requestAnimationFrame(loopTick); } };
@@ -262,17 +265,27 @@
     // at the very top: play the glowing loop behind the big title;
     // once scrolling starts, the scroll drives the video as before
     atTop = !reduced && y <= 2;
-    if (atTop) startLoop(); else { stopLoop(); draw(Math.round(p * (FRAMES - 1))); }
+    // fade through dark from the opening loop into the story: the first few
+    // percent of scroll hold the loop's last frame while it dims, then the
+    // story frames come up out of the dark
+    const BRIDGE = 0.045;
+    let bridgeDim = 0;
+    if (atTop) startLoop();
+    else {
+      stopLoop();
+      if (p < BRIDGE) { draw(lastLoop); bridgeDim = 0.45 + (p / BRIDGE) * 0.55; }
+      else { draw(Math.round(START + p * (FRAMES - 1 - START))); bridgeDim = Math.max(0, 1 - (p - BRIDGE) / 0.05); }
+    }
     if (openingEl) {
       const o = reduced ? 0 : Math.max(0, 1 - p * 18);
       openingEl.style.opacity = o.toFixed(3);
       openingEl.style.transform = `translate3d(0, ${(-p * 260).toFixed(1)}px, 0) scale(${(1 + p * 0.6).toFixed(3)})`;
       openingEl.style.visibility = o > 0 ? "visible" : "hidden";
     }
-    dimEl.style.opacity = Math.max(cover * 0.85, atTop ? 0.45 : Math.max(0, 0.45 - p * 9)).toFixed(3);
+    dimEl.style.opacity = Math.max(cover * 0.85, atTop ? 0.45 : bridgeDim).toFixed(3);
     if (hintEl) hintEl.style.opacity = Math.max(0, 1 - p * 14).toFixed(3);
-    story.classList.toggle("is-end", p > 0.78);
-    document.body.classList.toggle("nav-on", p > 0.78 || y > max);
+    story.classList.toggle("is-end", p > 0.74);
+    document.body.classList.toggle("nav-on", p > 0.74 || y > max);
     beats.forEach(b => {
       const a = +b.dataset.in, z = +b.dataset.out;
       let o = clamp01((p - a) / 0.03);
