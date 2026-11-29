@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="home.css?v=26">
+  <link rel="stylesheet" href="home.css?v=29">
 </head>
 <body>
   <a class="skip" href="#apps">Skip to our apps</a>
@@ -39,8 +39,15 @@
         <div class="story__dim" id="storyDim" aria-hidden="true"></div>
         <div class="story__shade" aria-hidden="true"></div>
 
+        <!-- Opening: big animated title over a looping clip of the brain forming;
+             fades out as soon as scrolling starts -->
+        <div class="opening" id="opening" aria-hidden="true">
+          <img class="opening__logo" src="../images/brand/logo-brain.png" alt="" width="96" height="84">
+          <p class="opening__title" data-split>The Corporate Minds</p>
+          <p class="opening__sub">Where two minds become one idea.</p>
+        </div>
         <div class="beats">
-          <p class="beat beat--card" data-in="0" data-out=".14"><span class="beat__title">Two minds.</span><span class="beat__sub">Each working on an idea of their own.</span></p>
+          <p class="beat beat--card" data-in=".06" data-out=".17"><span class="beat__title">Two minds.</span><span class="beat__sub">Each working on an idea of their own.</span></p>
           <p class="beat beat--card" data-in=".2" data-out=".34"><span class="beat__title">Ideas reach out.</span><span class="beat__sub">One thought finds another.</span></p>
           <p class="beat beat--card" data-in=".42" data-out=".56"><span class="beat__title">Minds meet.</span><span class="beat__sub">Two ideas become one.</span></p>
           <p class="beat beat--card" data-in=".62" data-out=".75"><span class="beat__kicker">Together they are</span><span class="beat__title">The Corporate Minds.</span></p>
@@ -179,6 +186,6 @@
     </div>
   </template>
 
-  <script src="home.js?v=20"></script>
+  <script src="home.js?v=22"></script>
 </body>
 </html>

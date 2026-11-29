@@ -108,6 +108,7 @@
   const finalBeat = story.querySelector(".beat--final");
   const firstCard = story.querySelector(".beat--card");
   const FRAMES = 240;
+  const LOOP_A = 150, LOOP_B = 238;   // the brain forming and glowing
   const lite = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.connection && navigator.connection.saveData);
   const small = matchMedia("(max-width: 900px)").matches;
   // Phones/tablets: 120 frames at 1280px ("p" set = every 2nd frame), about a
@@ -152,6 +153,7 @@
   (async () => {
     await load(reduced ? FRAMES - 1 : 0);
     const order = [];
+    for (let i = LOOP_A; i <= LOOP_B; i += STEP) order.push(i);   // the opening loop first
     for (const step of [8, 4, 2, 1]) for (let i = 0; i < FRAMES; i += Math.max(step, STEP)) if (i && !order.includes(i)) order.push(i);
     const work = async () => { while (order.length) await load(order.shift()); };
     await Promise.all([work(), work(), work(), work()]);
@@ -221,6 +223,35 @@
   vhProbe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none";
   document.body.appendChild(vhProbe);
   const VH = () => vhProbe.offsetHeight || innerHeight;
+  // ---- Opening loop: frames LOOP_A..LOOP_B ping-pong at ~20 fps ----
+  const openingEl = document.getElementById("opening");
+  let atTop = true, loopRaf = 0, loopT0 = 0;
+  const loopFrame = t => {
+    const span = LOOP_B - LOOP_A, step = Math.floor((t - loopT0) / 50) % (span * 2);
+    return LOOP_A + (step <= span ? step : span * 2 - step);
+  };
+  const loopTick = t => {
+    if (!atTop) { loopRaf = 0; return; }
+    draw(loopFrame(t));
+    loopRaf = requestAnimationFrame(loopTick);
+  };
+  const startLoop = () => { if (!loopRaf) { loopT0 = performance.now(); loopRaf = requestAnimationFrame(loopTick); } };
+  const stopLoop = () => { if (loopRaf) { cancelAnimationFrame(loopRaf); loopRaf = 0; } };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopLoop(); else if (atTop) startLoop(); });
+
+  // split the title into letters for the write-in animation
+  document.querySelectorAll("[data-split]").forEach(el => {
+    const text = el.textContent; el.textContent = "";
+    [...text].forEach((ch, i) => {
+      const s = document.createElement("span");
+      s.className = ch === " " ? "sp" : "ch";
+      s.textContent = ch === " " ? "\u00a0" : ch;
+      s.style.setProperty("--i", i);
+      s.style.setProperty("--p", `${(i / Math.max(1, text.length - 1) * 100).toFixed(1)}%`);
+      el.appendChild(s);
+    });
+  });
+
   const render = () => {
     queued = false;
     const vh = VH();
@@ -228,8 +259,17 @@
     const y = scrollY - story.offsetTop;
     const p = reduced ? 1 : clamp01(y / max);
     const cover = reduced ? 0 : clamp01((y - max) / (0.35 * vh));
-    draw(Math.round(p * (FRAMES - 1)));
-    dimEl.style.opacity = (cover * 0.85).toFixed(3);
+    // at the very top: play the glowing loop behind the big title;
+    // once scrolling starts, the scroll drives the video as before
+    atTop = !reduced && y <= 2;
+    if (atTop) startLoop(); else { stopLoop(); draw(Math.round(p * (FRAMES - 1))); }
+    if (openingEl) {
+      const o = reduced ? 0 : Math.max(0, 1 - p * 18);
+      openingEl.style.opacity = o.toFixed(3);
+      openingEl.style.transform = `translate3d(0, ${(-p * 260).toFixed(1)}px, 0) scale(${(1 + p * 0.6).toFixed(3)})`;
+      openingEl.style.visibility = o > 0 ? "visible" : "hidden";
+    }
+    dimEl.style.opacity = Math.max(cover * 0.85, atTop ? 0.45 : Math.max(0, 0.45 - p * 9)).toFixed(3);
     if (hintEl) hintEl.style.opacity = Math.max(0, 1 - p * 14).toFixed(3);
     story.classList.toggle("is-end", p > 0.78);
     document.body.classList.toggle("nav-on", p > 0.78 || y > max);
