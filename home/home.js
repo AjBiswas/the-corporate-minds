@@ -265,7 +265,7 @@
   const VH = () => vhProbe.offsetHeight || innerHeight;
   // ---- Opening loop: frames LOOP_A..LOOP_B ping-pong at ~20 fps ----
   const openingEl = document.getElementById("opening");
-  let atTop = true, loopOn = true, loopRaf = 0, loopT0 = 0;
+  let atTop = true, loopOn = true, loopMix = 1, loopRaf = 0, loopT0 = 0;
   // Only frames that exist in the loaded set are used (every 2nd on phones),
   // at an even pace, with a soft cross-fade between neighbours so it plays
   // smoothly. It waits until the whole loop is loaded and decoded, and redraws
@@ -282,7 +282,10 @@
     const f = m <= LOOP_N ? m : LOOP_N * 2 - m;
     const a = Math.min(LOOP_N - 1, Math.floor(f)), frac = f - a;
     lastLoop = LOOP_A + a * STEP;
-    draw(lastLoop, lastLoop + STEP, frac);
+    // while scrolling into the story, the loop dissolves straight into the
+    // first story frame (no trip through black, which read as a flicker)
+    if (loopMix < 1 && imgs[START]) draw(START, lastLoop, loopMix);
+    else draw(lastLoop, lastLoop + STEP, frac);
   };
   const startLoop = () => { if (!loopRaf) { loopT0 = performance.now(); loopRaf = requestAnimationFrame(loopTick); } };
   const stopLoop = () => { if (loopRaf) { cancelAnimationFrame(loopRaf); loopRaf = 0; } };
@@ -311,21 +314,20 @@
     // at the very top: play the glowing loop behind the big title;
     // once scrolling starts, the scroll drives the video as before
     atTop = !reduced && y <= 2;
-    // fade through dark from the opening loop into the story: the first few
-    // percent of scroll hold the loop's last frame while it dims, then the
-    // story frames come up out of the dark
-    // 0..B1: the glowing loop keeps playing while it fades to black;
-    // the cut to the story happens in full black; B1..B2: the story comes
-    // up out of the dark, then plays with the scroll as before
-    const B1 = 0.05, B2 = 0.1;
+    // 0..B: the glowing loop keeps playing and dissolves into the first story
+    // frame as you scroll; from B on, the story plays with the scroll
+    const B = 0.08;
     let bridgeDim = 0;
-    loopOn = !reduced && p < B1;
-    if (loopOn) { startLoop(); bridgeDim = atTop ? 0.45 : 0.45 + (p / B1) * 0.55; }
-    else {
+    loopOn = !reduced && p < B;
+    if (loopOn) {
+      const t = p / B;
+      loopMix = 1 - t * t * (3 - 2 * t);   // smoothstep: loop weight 1 to 0
+      bridgeDim = 0.45 * loopMix;
+      startLoop();
+    } else {
       stopLoop();
-      wantIdx = Math.round(START + clamp01((p - B1) / (1 - B1)) * (FRAMES - 1 - START)); wantIdx -= wantIdx % STEP;
+      wantIdx = Math.round(START + clamp01((p - B) / (1 - B)) * (FRAMES - 1 - START)); wantIdx -= wantIdx % STEP;
       draw(wantIdx);
-      bridgeDim = clamp01(1 - (p - B1) / (B2 - B1));
     }
     if (openingEl) {
       const o = reduced ? 0 : Math.max(0, 1 - p * 18);
