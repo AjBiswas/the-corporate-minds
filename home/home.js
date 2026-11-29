@@ -231,6 +231,13 @@
     });
   };
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(render); } };
+  // "Skip intro" jumps to the last shot of the intro ("We build apps people use.")
+  const skip = story.querySelector(".skip-story");
+  if (skip) skip.addEventListener("click", e => {
+    e.preventDefault();
+    const max = Math.max(1, story.offsetHeight - 2 * innerHeight);
+    scrollTo({ top: story.offsetTop + max * 0.95, behavior: "auto" });
+  });
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", () => { needDraw = true; schedule(); });
   schedule();
