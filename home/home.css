@@ -380,3 +380,13 @@ body:not(.nav-on) .nav { transform: translateY(-110%); }
   .vis.is-in > :not(.ol) { animation-duration: .7s; animation-delay: .15s; }
   .vis.is-in > .ol { animation-delay: 1s; }
 }
+
+/* Real phones: when the address bar hides, the screen grows past 100svh.
+   The picture fills the large viewport (lvh) so no empty band shows at the
+   bottom; text stays inside the small viewport (svh) so the bar never hides it. */
+@supports (height: 100lvh) {
+  .story__stage { height: 100lvh; }
+  .beats { bottom: auto; height: 100svh; }
+  .scroll-hint { bottom: calc(100lvh - 100svh + 3.2vh + env(safe-area-inset-bottom, 0px)); }
+  @media (max-width: 720px) { .scroll-hint { bottom: calc(100lvh - 100svh + 2.2vh + env(safe-area-inset-bottom, 0px)); } }
+}
