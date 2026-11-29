@@ -395,3 +395,18 @@ body:not(.nav-on) .nav { transform: translateY(-110%); }
    width, so nothing blanks while the address bar moves */
 .story__stage { transform: translateZ(0); contain: layout paint; }
 html, body { background-color: #0b0a0e; }
+
+/* =========================================================
+   PHONES: lighter paint so the browser never shows black,
+   unpainted strips while scrolling or when the address bar moves.
+   Removed on touch screens: the full-screen animated grain, the
+   vignette, backdrop blur on the header, blend modes on watermarks,
+   and the extra GPU layer on the intro.
+   ========================================================= */
+@media (max-width: 900px), (pointer: coarse) {
+  .grain, .vignette { display: none !important; }
+  .nav, .is-scrolled .nav { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(11, 10, 14, .97) !important; }
+  main > .section::after, .section::after, .slot__stamp, .hero__sun { mix-blend-mode: normal !important; }
+  main > .section::after, .section::after { opacity: .1 !important; }
+  .story__stage { transform: none !important; contain: none !important; }
+}
