@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" href="../images/story-v2-poster.jpg" as="image">
   <link rel="preload" href="../images/v2frames/f_001.webp" as="image">
-  <link rel="stylesheet" href="styles.css?v=20261201f">
+  <link rel="stylesheet" href="styles.css?v=20261201h">
 </head>
 <body>
   <a class="skip" href="#join">Skip to the sign-up form</a>
@@ -48,6 +48,7 @@
          Scroll seeks images/story-scrub.mp4 (made from images/story.mp4,
          see README for the ffmpeg command). -->
     <section class="story" id="story" aria-labelledby="hero-title">
+      <span id="intro-end" class="intro-end" aria-hidden="true"></span>
       <div class="story__stage">
         <canvas class="story__glow" id="framesGlow" aria-hidden="true"></canvas>
         <div class="story__cam" id="storyCam">
@@ -84,7 +85,7 @@
           </div>
         </div>
         <div class="scroll-hint" id="scrollHint" aria-hidden="true"><span class="track"><i></i></span><span>Scroll to see the reward</span></div>
-        <a class="skip-story" href="#job">Skip intro</a>
+        <a class="skip-story" href="#intro-end">Skip intro</a>
       </div>
     </section>
 
@@ -351,6 +352,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261201g"></script>
+  <script src="script.js?v=20261201h"></script>
 </body>
 </html>

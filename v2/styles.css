@@ -1528,3 +1528,7 @@ html, body { background-color: #0b0a0e; }
   main > .section::after, .section::after { opacity: .1 !important; }
   .story__stage { transform: none !important; contain: none !important; }
 }
+
+/* "Skip intro" target without JS: the last shot of the intro, minus scroll padding */
+.intro-end { position: absolute; left: 0; width: 1px; height: 1px; top: calc((450vh - 135vh) * .95 + 80px); }
+@media (max-width: 720px) { .intro-end { top: calc((400vh - 135vh) * .95 + 80px); } }

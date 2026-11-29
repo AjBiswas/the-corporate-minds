@@ -486,6 +486,13 @@ const CONFIG = {
     if (!running) { running = true; requestAnimationFrame(tick); }
   };
   addEventListener("scroll", kick, { passive: true });
+  // "Skip intro" jumps to the last shot of the intro ("Test the app. Share the reward.")
+  const skipLink = story.querySelector(".skip-story");
+  if (skipLink) skipLink.addEventListener("click", e => {
+    e.preventDefault();
+    const max = Math.max(1, story.offsetHeight - 1.35 * VH());
+    scrollTo({ top: story.offsetTop + max * 0.95, behavior: "auto" });
+  });
   // The mobile address bar sliding in/out only changes the height: ignore
   // those, so the picture is never cleared and redrawn mid-scroll.
   let lastW = innerWidth;
