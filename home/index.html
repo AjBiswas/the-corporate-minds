@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Corporate Minds · Apps for the web and Android</title>
+  <meta name="description" content="The Corporate Minds builds apps people use: EliteMind, an AI resume builder, and IQ Adda, a brain-puzzle quiz game. Join our Tester Pool and get paid to test.">
+  <meta name="theme-color" content="#0b0a0e">
+  <meta property="og:title" content="The Corporate Minds">
+  <meta property="og:description" content="We build apps people use. Join our Tester Pool and get paid ₹1 a minute to test them.">
+  <meta property="og:image" content="../images/homeframes/d/f_240.webp">
+  <link rel="preload" href="../images/homeframes/d/f_001.webp" as="image" media="(min-width: 901px)">
+  <link rel="preload" href="../images/homeframes/m/f_001.webp" as="image" media="(max-width: 900px)">
+  <link rel="icon" type="image/png" href="../images/brand/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css?v=11">
+</head>
+<body>
+  <a class="skip" href="#apps">Skip to our apps</a>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top"><img src="../images/brand/logo-brain.png" alt="" width="40" height="35"><span>The corporate <b>minds</b></span></a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="#apps">Apps</a>
+      <a href="#pool">Tester Pool</a>
+      <a href="#maker">Developer</a>
+    </nav>
+    <a class="btn btn--small" href="../v2/">Join the Tester Pool</a>
+  </header>
+
+  <main id="top">
+    <!-- ============ SCROLL STORY (the intro video as 240 frames in images/homeframes) ============ -->
+    <section class="story" id="story" aria-labelledby="hero-title">
+      <div class="story__stage">
+        <canvas class="story__canvas" id="storyCanvas" aria-hidden="true"></canvas>
+        <div class="story__dim" id="storyDim" aria-hidden="true"></div>
+        <div class="story__shade" aria-hidden="true"></div>
+
+        <div class="beats">
+          <p class="beat beat--card" data-in="0" data-out=".14"><span class="beat__title">Two minds.</span><span class="beat__sub">Each working on an idea of their own.</span></p>
+          <p class="beat beat--card" data-in=".2" data-out=".34"><span class="beat__title">Ideas reach out.</span><span class="beat__sub">One thought finds another.</span></p>
+          <p class="beat beat--card" data-in=".42" data-out=".56"><span class="beat__title">Minds meet.</span><span class="beat__sub">Two ideas become one.</span></p>
+          <p class="beat beat--card" data-in=".62" data-out=".75"><span class="beat__kicker">Together they are</span><span class="beat__title">The Corporate Minds.</span></p>
+
+          <div class="beat beat--final" data-in=".8" data-out="1.01">
+            <p class="eyebrow">The Corporate Minds</p>
+            <h1 id="hero-title" class="hero__title">We build apps <span class="grad">people use.</span></h1>
+            <p class="lede">Apps for the web and Android, from AI tools that help you get hired to games you play with friends.</p>
+            <div class="cta">
+              <a class="btn btn--primary" href="#apps">See our apps</a>
+              <a class="btn btn--ghost" href="../v2/">Get paid to test</a>
+            </div>
+          </div>
+        </div>
+        <a class="skip-story" href="#apps">Skip intro</a>
+      </div>
+    </section>
+
+    <!-- ============ APPS ============ -->
+    <section id="apps" class="section apps" aria-labelledby="apps-title">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="eyebrow rv">Our apps</p>
+          <h2 id="apps-title" class="h2 rv">Two apps.<br><span class="grad">One standard.</span></h2>
+        </header>
+
+        <article class="app">
+          <div class="app__copy">
+            <div class="app__id rv">
+              <img class="app__icon app__icon--tile" src="../images/brand/logo-brain.png" alt="EliteMind icon" width="64" height="64">
+              <div>
+                <h3 class="app__name">EliteMind</h3>
+                <p class="app__meta">AI career platform · Web and Android</p>
+              </div>
+            </div>
+            <p class="app__what rv">An AI resume builder. Pick from 50 templates, get help writing each section, and check your ATS score before you apply. Career experts are a call away.</p>
+            <ul class="chips rv">
+              <li>AI resume builder</li><li>ATS score</li><li>Career experts</li><li>Mock interviews</li>
+            </ul>
+            <div class="cta rv">
+              <a class="btn btn--primary" href="https://elitemindconsultant.com" target="_blank" rel="noopener">Visit EliteMind</a>
+              <a class="btn btn--ghost" href="../v2/">Test it, get paid</a>
+            </div>
+            <p class="status rv"><i class="dot dot--live"></i> In closed testing on Google Play</p>
+          </div>
+          <div class="phones vis">
+            <figure class="phone phone--back"><img src="../images/apps/elitemind-builder.jpg" alt="EliteMind resume builder with ATS templates" width="600" height="1067" loading="lazy"></figure>
+            <figure class="phone phone--front"><img src="../images/apps/elitemind-home.jpg" alt="EliteMind home: Build your resume. Talk to experts. Get hired faster." width="600" height="1067" loading="lazy"></figure>
+          </div>
+        </article>
+
+        <article class="app app--flip">
+          <div class="app__copy">
+            <div class="app__id rv">
+              <img class="app__icon" src="../images/apps/iqadda-icon.png" alt="IQ Adda icon" width="64" height="64">
+              <div>
+                <h3 class="app__name">IQ Adda: Brain Quiz</h3>
+                <p class="app__meta">Puzzle game · Android</p>
+              </div>
+            </div>
+            <p class="app__what rv">A brain-puzzle quiz show you play with friends, like a TV game show on your phone. 2 to 8 players race up a ladder of 89 kinds of puzzles, from the question 90% of people get right to the one only 1% crack.</p>
+            <ul class="chips rv">
+              <li>2 to 8 players</li><li>89 puzzle types</li><li>Play solo or with friends</li>
+            </ul>
+            <div class="cta rv">
+              <a class="btn btn--primary" href="https://play.google.com/store/apps/details?id=com.ajay.dimaagdangal" target="_blank" rel="noopener">Get it on Google Play</a>
+            </div>
+            <p class="status rv"><i class="dot dot--ok"></i> Live on Google Play</p>
+          </div>
+          <div class="phones vis">
+            <figure class="phone phone--back"><img src="../images/apps/iqadda-play.jpg" alt="IQ Adda question: a maze puzzle with a 25 second timer" width="600" height="1067" loading="lazy"></figure>
+            <figure class="phone phone--front"><img src="../images/apps/iqadda-home.jpg" alt="IQ Adda home screen with the Top 1% Challenge" width="600" height="1067" loading="lazy"></figure>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ TESTER POOL ============ -->
+    <section id="pool" class="section pool" aria-labelledby="pool-title">
+      <div class="pool__bg" aria-hidden="true"></div>
+      <div class="wrap pool__grid">
+        <div>
+          <p class="eyebrow rv">Tester Pool · Now testing EliteMind</p>
+          <h2 id="pool-title" class="h2 rv">Test our apps.<br><span class="grad">Get paid for it.</span></h2>
+          <p class="lede rv">Before an app ships, real people use it every day and tell us what breaks. Join the pool, test on your own Android phone and earn for every minute.</p>
+          <ul class="facts rv">
+            <li><b>₹1</b><span>a minute</span></li>
+            <li><b>5–10</b><span>minutes a day</span></li>
+            <li><b>14</b><span>days</span></li>
+            <li><b class="gold">₹140</b><span>most you can earn</span></li>
+          </ul>
+          <div class="cta rv">
+            <a class="btn btn--primary" href="../v2/">Open the Tester Pool</a>
+            <a class="btn btn--ghost" href="../v2/#join">Claim a seat</a>
+          </div>
+        </div>
+        <a class="pool__card vis" href="../v2/" aria-label="Open the Tester Pool">
+          <img src="../images/v2/join.jpg" alt="" width="1600" height="900" loading="lazy">
+          <span class="pool__amount"><small>Reward pool</small>₹2,100</span>
+          <span class="pool__seats">15 seats</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ DEVELOPER ============ -->
+    <section id="maker" class="section maker" aria-labelledby="maker-title">
+      <div class="wrap maker__box">
+        <p class="eyebrow rv">Our developer</p>
+        <h2 id="maker-title" class="h2 rv">Want to know who<br><span class="grad">builds our apps?</span></h2>
+        <p class="lede rv">To know our developer, visit their portfolio.</p>
+        <div class="cta rv">
+          <a class="btn btn--primary" href="https://ajbiswas.github.io/" target="_blank" rel="noopener">Meet our developer</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__big">Code. Create. Elevate.</p>
+    <div class="footer__row">
+      <span>© <span id="year"></span> The Corporate Minds</span>
+    </div>
+  </footer>
+
+  <!-- divider: two sparks of light travel in from both edges, meet in the
+       middle and become the brain, like "Ideas meet" in the intro video -->
+  <template id="mindTpl">
+    <div class="mindband" aria-hidden="true">
+      <span class="spark spark--l"></span>
+      <span class="spark spark--r"></span>
+      <span class="meet">
+        <span class="meet__ring"></span>
+        <img class="meet__brain" src="../images/brand/holo-brain.webp" alt="" width="44" height="35">
+      </span>
+    </div>
+  </template>
+
+  <script src="home.js?v=9"></script>
+</body>
+</html>

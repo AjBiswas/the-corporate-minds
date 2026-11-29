@@ -1,0 +1,15 @@
+# originals and sources (kept locally, not needed by the site)
+reference images/
+images/story.mp4
+images/story-v2.mp4
+images/story-v2-scrub.mp4
+images/home-story.mp4
+images/scenes/
+
+# tool output
+.playwright-mcp/
+.taste-skill/
+shots/
+*.log
+.DS_Store
+Thumbs.db

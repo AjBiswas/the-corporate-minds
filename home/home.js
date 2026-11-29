@@ -1,0 +1,198 @@
+/* The Corporate Minds — home page behaviour (same feel as the Tester Pool) */
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("#year").textContent = new Date().getFullYear();
+
+  // Divider between sections: two sparks meet and become the brain
+  const tpl = $("#mindTpl");
+  $$("main > .section").forEach((sec, i) => {
+    const band = tpl.content.firstElementChild.cloneNode(true);
+    band.style.setProperty("--d", `${-((i * 2.3) % 7)}s`);
+    sec.before(band);
+  });
+
+  if (reduced) { $$(".rv, .vis").forEach(el => el.classList.add("is-in")); return; }
+
+  // Blocks come in as you arrive and leave the way they went
+  const rvEls = $$(".rv");
+  rvEls.forEach(el => {
+    const sibs = [...el.parentElement.children].filter(c => rvEls.includes(c));
+    const i = sibs.indexOf(el);
+    if (i > 0) el.style.setProperty("--delay", `${Math.min(i, 5) * 0.1}s`);
+  });
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      e.target.classList.toggle("is-in", e.isIntersecting);
+      if (!e.isIntersecting) e.target.dataset.side = e.boundingClientRect.top < 0 ? "above" : "below";
+    }
+  }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+  rvEls.forEach(el => io.observe(el));
+
+  // Pictures: outline drawn first, then the picture flickers on
+  const outline = el => {
+    el.querySelector(":scope > .ol")?.remove();
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "ol"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    const rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", 1); rect.setAttribute("y", 1);
+    rect.setAttribute("width", Math.max(0, w - 2)); rect.setAttribute("height", Math.max(0, h - 2));
+    rect.setAttribute("rx", r); rect.setAttribute("pathLength", 1);
+    svg.append(rect); el.append(svg);
+  };
+  const vio = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (e.isIntersecting) { outline(e.target); e.target.getBoundingClientRect(); requestAnimationFrame(() => e.target.classList.add("is-in")); }
+      else e.target.classList.remove("is-in");
+    }
+  }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+  $$(".vis").forEach(el => vio.observe(el));
+
+  // Short descriptions write themselves letter by letter
+  const prepare = el => {
+    const chars = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const frag = document.createDocumentFragment();
+      for (const part of node.nodeValue.split(/(\s+)/)) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) { frag.append(part); continue; }
+        const w = document.createElement("span"); w.className = "w";
+        for (const ch of part) { const c = document.createElement("span"); c.className = "c"; c.textContent = ch; w.append(c); chars.push(c); }
+        frag.append(w);
+      }
+      node.replaceWith(frag);
+    }
+    el.classList.add("writing");
+    return { chars, shown: 0, raf: 0 };
+  };
+  const writers = new Map();
+  const wio = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const st = writers.get(e.target);
+      cancelAnimationFrame(st.raf);
+      if (!e.isIntersecting) { for (const c of st.chars) c.classList.remove("on"); st.shown = 0; continue; }
+      const rate = Math.max(90, st.chars.length / 2.2), start = performance.now();
+      const step = t => {
+        const n = Math.min(st.chars.length, Math.floor((t - start) / 1000 * rate));
+        for (; st.shown < n; st.shown++) st.chars[st.shown].classList.add("on");
+        if (n < st.chars.length) st.raf = requestAnimationFrame(step);
+      };
+      st.raf = requestAnimationFrame(step);
+    }
+  }, { threshold: 0.3 });
+  $$(".app__what").forEach(el => { writers.set(el, prepare(el)); wio.observe(el); });
+})();
+
+/* ---------- Scroll story: one exact video frame per scroll position ---------- */
+(() => {
+  const story = document.getElementById("story");
+  if (!story) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canvas = document.getElementById("storyCanvas");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const dimEl = document.getElementById("storyDim");
+  const beats = [...story.querySelectorAll(".beat")];
+  const FRAMES = 240;
+  const lite = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.connection && navigator.connection.saveData);
+  const small = matchMedia("(max-width: 900px)").matches;
+  const STEP = lite ? 2 : 1;
+  const set = small ? "m" : "d";
+  const src = i => `../images/homeframes/${set}/f_${String(i + 1).padStart(3, "0")}.webp`;
+  const imgs = new Array(FRAMES).fill(null);
+  const clamp01 = v => Math.min(1, Math.max(0, v));
+
+  let target = reduced ? 1 : 0, shown = -1, needDraw = true, queued = false;
+
+  // load: first frame, then every 8th, 4th, 2nd, then the rest (4 at a time)
+  const load = i => new Promise(res => {
+    const im = new Image();
+    im.decoding = "async";
+    im.onload = () => { imgs[i] = im; needDraw = true; schedule(); res(); };
+    im.onerror = res;
+    im.src = src(i);
+  });
+  (async () => {
+    await load(reduced ? FRAMES - 1 : 0);
+    const order = [];
+    for (const step of [8, 4, 2, 1]) for (let i = 0; i < FRAMES; i += Math.max(step, STEP)) if (i && !order.includes(i)) order.push(i);
+    const work = async () => { while (order.length) await load(order.shift()); };
+    await Promise.all([work(), work(), work(), work()]);
+  })();
+
+  const nearestLoaded = i => {
+    for (let d = 0; d < FRAMES; d++) {
+      if (imgs[i - d]) return i - d;
+      if (imgs[i + d]) return i + d;
+    }
+    return -1;
+  };
+  const draw = idx => {
+    const k = nearestLoaded(idx);
+    if (k < 0) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const cw = Math.round(canvas.clientWidth * dpr), ch = Math.round(canvas.clientHeight * dpr);
+    if (k === shown && !needDraw && canvas.width === cw) return;
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    const im = imgs[k];
+    let w, h, x, y;
+    if (cw / ch < 1) {
+      // phone: the whole scene while the two men are apart (both visible),
+      // then a slow zoom onto the brain as it forms; placed high so the text below has room
+      const t = k / (FRAMES - 1);
+      const zoom = t < 0.3 ? 1 : t > 0.6 ? 1.75 : 1 + (t - 0.3) / 0.3 * 0.75;
+      w = cw * zoom; h = w * im.naturalHeight / im.naturalWidth;
+      x = (cw - w) / 2; y = ch * 0.42 - h / 2;
+      ctx.fillStyle = "#0b0a0e"; ctx.fillRect(0, 0, cw, ch);
+    } else {
+      const s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
+      w = im.naturalWidth * s; h = im.naturalHeight * s; x = (cw - w) / 2; y = (ch - h) / 2;
+    }
+    ctx.drawImage(im, x, y, w, h);
+    if (cw / ch < 1) {   // soft edge under the frame
+      const g = ctx.createLinearGradient(0, y + h - h * 0.25, 0, y + h);
+      g.addColorStop(0, "rgba(11,10,14,0)"); g.addColorStop(1, "rgba(11,10,14,1)");
+      ctx.fillStyle = g; ctx.fillRect(0, y + h - h * 0.25, cw, h * 0.25);
+      const t = ctx.createLinearGradient(0, y, 0, y + h * 0.2);
+      t.addColorStop(0, "rgba(11,10,14,1)"); t.addColorStop(1, "rgba(11,10,14,0)");
+      ctx.fillStyle = t; ctx.fillRect(0, y, cw, h * 0.2);
+    }
+    shown = k; needDraw = k !== idx;   // keep trying until the exact frame is in
+  };
+
+  const render = () => {
+    queued = false;
+    const vh = innerHeight;
+    const max = Math.max(1, story.offsetHeight - 2 * vh);
+    const y = scrollY - story.offsetTop;
+    const p = reduced ? 1 : clamp01(y / max);
+    const cover = reduced ? 0 : clamp01((y - max) / vh);
+    draw(Math.round(p * (FRAMES - 1)));
+    dimEl.style.opacity = cover.toFixed(3);
+    story.classList.toggle("is-end", p > 0.78);
+    document.body.classList.toggle("nav-on", p > 0.78 || y > max);
+    beats.forEach(b => {
+      const a = +b.dataset.in, z = +b.dataset.out;
+      let o = clamp01((p - a) / 0.03);
+      if (z <= 1) o = Math.min(o, clamp01((z - p) / 0.03));
+      if (a === 0) o = z <= 1 ? clamp01((z - p) / 0.03) : 1;
+      o *= 1 - cover;
+      if (b._o === o) return;
+      b._o = o;
+      b.style.opacity = o;
+      b.style.visibility = o > 0 ? "visible" : "hidden";
+      b.style.transform = `translate3d(0, ${((1 - o) * (p < a + 0.03 && a > 0 ? 30 : -30)).toFixed(1)}px, 0)`;
+      b.classList.toggle("is-live", o > 0.5);
+    });
+  };
+  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(render); } };
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", () => { needDraw = true; schedule(); });
+  schedule();
+})();
