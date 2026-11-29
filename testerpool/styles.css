@@ -1583,3 +1583,7 @@ html, body { background-color: #0b0a0e; }
     font: 600 11px var(--f-body); letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
   body.nav-open { overflow: hidden; }
 }
+
+/* header stays put while the menu is open */
+.nav-open .nav { transform: none !important; }
+html:has(body.nav-open) { overflow: hidden; }

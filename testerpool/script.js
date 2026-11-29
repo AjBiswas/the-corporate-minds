@@ -84,14 +84,37 @@ const CONFIG = {
   // ---- Phone menu (hamburger) ----
   const burger = $(".nav__burger");
   if (burger) {
+    // While the menu is open the page underneath is frozen in place (works on
+    // iOS and Android too), so scrolling can never move the page or the header.
+    let lockedY = 0;
     const setMenu = open => {
+      if (open === document.body.classList.contains("nav-open")) return;
+      const bs = document.body.style;
+      if (open) {
+        lockedY = scrollY;
+        bs.position = "fixed"; bs.top = `${-lockedY}px`; bs.left = "0"; bs.right = "0"; bs.width = "100%";
+      } else {
+        bs.position = ""; bs.top = ""; bs.left = ""; bs.right = ""; bs.width = "";
+        document.documentElement.style.scrollBehavior = "auto";
+        scrollTo(0, lockedY);
+        document.documentElement.style.scrollBehavior = "";
+      }
       document.body.classList.toggle("nav-open", open);
       burger.setAttribute("aria-expanded", String(open));
       burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     };
     burger.addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
     $(".nav__scrim")?.addEventListener("click", () => setMenu(false));
-    $$(".nav__links a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+    $$(".nav__links a").forEach(a => a.addEventListener("click", e => {
+      const href = a.getAttribute("href");
+      setMenu(false);
+      if (href.startsWith("#")) {
+        e.preventDefault();
+        const el = document.querySelector(href);
+        if (el) el.scrollIntoView();
+        history.replaceState(null, "", href);
+      }
+    }));
     addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
   }
 
