@@ -1537,3 +1537,18 @@ html, body { background-color: #0b0a0e; }
 @media (max-width: 720px) {
   .beat--final { top: auto !important; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ways back to the home page */
+.home-link { position: absolute; z-index: 4; left: max(20px, calc((100% - 1240px) / 2)); top: calc(14px + env(safe-area-inset-top, 0px));
+  font: 500 12px var(--f-body); letter-spacing: .25em; text-transform: uppercase; color: #cbbfdc; text-decoration: none; padding: 12px 0; min-height: 44px; }
+.home-link:hover { color: #fff; }
+.story.is-end .home-link { opacity: 0; transition: opacity .4s; }
+.nav__home { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: -8px;
+  border-radius: 50%; color: #e6d8ff; text-decoration: none; font-size: 20px; box-shadow: inset 0 0 0 1.5px rgba(200, 168, 255, .35); }
+.nav__home:hover { background: rgba(200, 168, 255, .12); }
+.nav { justify-content: flex-start; }
+.nav .btn--small { margin-left: auto; }
+.footer__home { margin-top: 28px; }
+.footer__home a { color: var(--lav, #c9b2ff); display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 480px) { .nav__home { width: 34px; height: 34px; font-size: 17px; margin-right: -4px; } }
+@media (max-width: 400px) { .nav__logo span { display: none; } }
