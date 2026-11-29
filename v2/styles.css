@@ -1486,3 +1486,15 @@ html { scrollbar-width: thin; scrollbar-color: rgba(226, 162, 204, .55) transpar
 .intro__credit { width: 100%; padding: 0 20px; text-align: center; white-space: nowrap; color: #e9dcff; }
 @media (max-width: 720px) { .intro__credit { font-size: 11px; letter-spacing: .28em; } }
 @keyframes credit { 0% { opacity: 0; letter-spacing: .14em; } 35% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; letter-spacing: .36em; } }
+
+/* phones: quicker, lighter reveals so sections never sit blank */
+@media (max-width: 720px) {
+  .rv { transform: translateY(20px); transition-duration: .45s, .5s; }
+  .rv[data-side="above"] { transform: translateY(-20px); }
+  .vis.is-in .lit, .mission.vis.is-in::before, .dossier.vis.is-in::before { animation-duration: .7s; animation-delay: .15s; }
+  .vis.is-in > .ol { animation-delay: 1s; }
+}
+
+/* soft seam where the faded video meets the page */
+.bugband:not(.bugband--divider)::before { content: ""; display: block !important; position: absolute; left: 0; right: 0; bottom: 100%; height: 90px; pointer-events: none; background: linear-gradient(180deg, rgba(11,10,14,0), #0b0a0e); }
+.bugband:not(.bugband--divider) { overflow: visible; }

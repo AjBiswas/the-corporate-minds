@@ -179,6 +179,12 @@ const CONFIG = {
       });
   }
 
+  // phones: reveal a little before things scroll into view, so nothing
+  // sits blank and then pops in
+  const smallScreen = matchMedia("(max-width: 720px)").matches;
+  const RV_MARGIN = smallScreen ? "0px 0px 12% 0px" : "0px 0px -8% 0px";
+  const RV_THRESHOLD = smallScreen ? 0.01 : 0.15;
+
   // ---- Scroll reveals (same behaviour as the reference pages) ----
   // Each block appears as it scrolls in and leaves the way it went out:
   // upwards past the top, or back down below the bottom.
@@ -211,7 +217,7 @@ const CONFIG = {
       if (e.isIntersecting) onEnter(e.target);
       else e.target.dataset.side = e.boundingClientRect.top < 0 ? "above" : "below";
     }
-  }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+  }, { threshold: RV_THRESHOLD, rootMargin: RV_MARGIN });
   [...rvEls, slotsEl].forEach(el => io.observe(el));
 
   // Pictures: an outline is drawn first, then the picture flickers on
@@ -239,7 +245,7 @@ const CONFIG = {
         onEnter(e.target);
       } else e.target.classList.remove("is-in");
     }
-  }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+  }, { threshold: RV_THRESHOLD, rootMargin: RV_MARGIN });
   $$(VIS.join(",")).forEach(el => {
     el.classList.add("vis");
     [...el.children].forEach(c => c.classList.add("lit"));
@@ -394,7 +400,7 @@ const CONFIG = {
     drawFrames(shownFrame);
 
     // camera
-    const W = innerWidth, H = innerHeight;
+    const W = innerWidth, H = VH();
     if (phoneMq.matches) {
       const w = W * 2, h = w * 9 / 16;
       const x = Math.min(0, Math.max(W - w, W / 2 - track(PHONE_X, p) * w));
@@ -445,12 +451,19 @@ const CONFIG = {
     const d = Math.max(beatDim, coverDim);
     if (dimEl._d !== d) { dimEl._d = d; dimEl.style.opacity = d.toFixed(3); }
   };
+  // Stable screen height: the same "vh" the CSS uses (it does not change while
+  // the mobile address bar slides in and out, unlike innerHeight), so the
+  // scroll maths never jumps on real phones.
+  const vhProbe = document.createElement("div");
+  vhProbe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(vhProbe);
+  const VH = () => vhProbe.offsetHeight || innerHeight;
   const readScroll = () => {
-    const vh = innerHeight;
-    const max = Math.max(1, story.offsetHeight - 2 * vh);
+    const vh = VH();
+    const max = Math.max(1, story.offsetHeight - 1.35 * vh);
     target = reduced ? 1 : clamp01((scrollY - story.offsetTop) / max);
-    const cover = reduced ? 0 : clamp01((scrollY - story.offsetTop - max) / vh);
-    coverDim = cover;
+    const cover = reduced ? 0 : clamp01((scrollY - story.offsetTop - max) / (0.35 * vh));
+    coverDim = cover * 0.85;
     const beatsEl = story.querySelector(".beats");
     if (beatsEl._c !== cover) { beatsEl._c = cover; beatsEl.style.opacity = (1 - cover).toFixed(3); }
     applyDim();

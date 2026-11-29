@@ -370,5 +370,13 @@ body:not(.nav-on) .nav { transform: translateY(-110%); }
 
 /* "Skip intro" target without JS: the last shot of the intro
    (story height minus two screens, at 95%), minus the page's scroll padding */
-.intro-end { position: absolute; left: 0; width: 1px; height: 1px; top: calc((360vh - 200vh) * .95 + 80px); }
-@media (max-width: 720px) { .intro-end { top: calc((330vh - 200vh) * .95 + 80px); } }
+.intro-end { position: absolute; left: 0; width: 1px; height: 1px; top: calc((360vh - 135vh) * .95 + 80px); }
+@media (max-width: 720px) { .intro-end { top: calc((330vh - 135vh) * .95 + 80px); } }
+
+/* phones: quicker, lighter reveals so sections never sit blank */
+@media (max-width: 720px) {
+  .rv { transform: translateY(20px); transition-duration: .45s, .5s; }
+  .rv[data-side="above"] { transform: translateY(-20px); }
+  .vis.is-in > :not(.ol) { animation-duration: .7s; animation-delay: .15s; }
+  .vis.is-in > .ol { animation-delay: 1s; }
+}

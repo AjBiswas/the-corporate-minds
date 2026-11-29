@@ -15,6 +15,11 @@
 
   if (reduced) { $$(".rv, .vis").forEach(el => el.classList.add("is-in")); return; }
 
+  // phones: reveal a little before things scroll into view, so nothing
+  // sits blank and then pops in
+  const smallScreen = matchMedia("(max-width: 720px)").matches;
+  const RV_MARGIN = smallScreen ? "0px 0px 12% 0px" : "0px 0px -8% 0px";
+  const RV_THRESHOLD = smallScreen ? 0.01 : 0.15;
   // Blocks come in as you arrive and leave the way they went
   const rvEls = $$(".rv");
   rvEls.forEach(el => {
@@ -27,7 +32,7 @@
       e.target.classList.toggle("is-in", e.isIntersecting);
       if (!e.isIntersecting) e.target.dataset.side = e.boundingClientRect.top < 0 ? "above" : "below";
     }
-  }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+  }, { threshold: RV_THRESHOLD, rootMargin: RV_MARGIN });
   rvEls.forEach(el => io.observe(el));
 
   // Pictures: outline drawn first, then the picture flickers on
@@ -49,7 +54,7 @@
       if (e.isIntersecting) { outline(e.target); e.target.getBoundingClientRect(); requestAnimationFrame(() => e.target.classList.add("is-in")); }
       else e.target.classList.remove("is-in");
     }
-  }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+  }, { threshold: RV_THRESHOLD, rootMargin: RV_MARGIN });
   $$(".vis").forEach(el => vio.observe(el));
 
   // Short descriptions write themselves letter by letter
@@ -204,15 +209,22 @@
     shown = k; needDraw = k !== idx;   // keep trying until the exact frame is in
   };
 
+  // Stable screen height: the same "vh" the CSS uses (it does not change while
+  // the mobile address bar slides in and out, unlike innerHeight), so the
+  // scroll maths never jumps on real phones.
+  const vhProbe = document.createElement("div");
+  vhProbe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(vhProbe);
+  const VH = () => vhProbe.offsetHeight || innerHeight;
   const render = () => {
     queued = false;
-    const vh = innerHeight;
-    const max = Math.max(1, story.offsetHeight - 2 * vh);
+    const vh = VH();
+    const max = Math.max(1, story.offsetHeight - 1.35 * vh);
     const y = scrollY - story.offsetTop;
     const p = reduced ? 1 : clamp01(y / max);
-    const cover = reduced ? 0 : clamp01((y - max) / vh);
+    const cover = reduced ? 0 : clamp01((y - max) / (0.35 * vh));
     draw(Math.round(p * (FRAMES - 1)));
-    dimEl.style.opacity = cover.toFixed(3);
+    dimEl.style.opacity = (cover * 0.85).toFixed(3);
     if (hintEl) hintEl.style.opacity = Math.max(0, 1 - p * 14).toFixed(3);
     story.classList.toggle("is-end", p > 0.78);
     document.body.classList.toggle("nav-on", p > 0.78 || y > max);
@@ -235,7 +247,7 @@
   const skip = story.querySelector(".skip-story");
   if (skip) skip.addEventListener("click", e => {
     e.preventDefault();
-    const max = Math.max(1, story.offsetHeight - 2 * innerHeight);
+    const max = Math.max(1, story.offsetHeight - 1.35 * VH());
     scrollTo({ top: story.offsetTop + max * 0.95, behavior: "auto" });
   });
   addEventListener("scroll", schedule, { passive: true });
