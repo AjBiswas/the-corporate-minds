@@ -1671,3 +1671,37 @@ html:has(body.nav-open) { overflow: hidden; }
 @media (max-width: 720px) { .ph { width: 46%; } }
 .tst__toast span, .fb__done { white-space: nowrap; }
 .ill .ph__screen { font-size: 9px; }
+
+/* =========================================================
+   STEP CARDS v2: the cinematic background from before (blurred
+   video still with gold bokeh), real app screens in the phones
+   ========================================================= */
+.ill { background: #0d0a10; }
+.ill::before { display: block !important; content: ""; position: absolute; inset: -6%;
+  background: var(--ill-bg) center / cover no-repeat; filter: blur(24px) brightness(.5) saturate(1.2); transform: none !important; }
+.ill--install { --ill-bg: url("../images/v2/step-1.jpg"); }
+.ill--test { --ill-bg: url("../images/v2/step-2.jpg"); }
+.ill--feed { --ill-bg: url("../images/v2/step-3.jpg"); }
+.ill .ph { z-index: 1; }
+.ph--shot { padding: 7px; background: linear-gradient(160deg, #3a2f4a, #120e17); }
+.ph--shot > img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 23px; display: block; }
+.ph__badge { position: absolute; left: 12%; right: 12%; bottom: 8%; padding: 7px 10px; border-radius: 12px; display: flex; align-items: center; gap: 8px;
+  font: 700 10px var(--f-display); color: #fff; background: rgba(18, 14, 23, .92); box-shadow: 0 8px 20px rgba(0, 0, 0, .5), 0 0 0 1px rgba(200, 168, 255, .3);
+  animation: badge-in 4.5s var(--ease) infinite; }
+.ph__bar { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.ph__bar i { display: block; height: 100%; width: 0; background: var(--brand-bright); animation: inst-fill 4.5s ease-in-out infinite; }
+.ph__badge--bug { justify-content: center; color: #f3d38c; }
+@keyframes badge-in { 0%, 8% { opacity: 0; transform: translateY(12px); } 16%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.ill--test .ph__badge { animation-name: badge-late; }
+@keyframes badge-late { 0%, 50% { opacity: 0; transform: translateY(12px); } 58%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.shot__bug { position: absolute; width: 22%; left: 30%; top: 30%; fill: none; stroke: #ff5c86; stroke-width: 5; stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(255, 92, 134, .8)); animation: shot-crawl 4.5s ease-in-out infinite; }
+.shot__ring { position: absolute; width: 30%; aspect-ratio: 1; left: 26%; top: 24%; border-radius: 50%; border: 2px solid #e2a2cc; opacity: 0; animation: tst-tap 4.5s ease-out infinite; }
+@keyframes shot-crawl { 0% { transform: translate(60%, 120%); } 38%, 100% { transform: none; } }
+/* feedback: same phone, dark screen to match the app */
+.ill--feed .ph__screen { background: #120f18; color: #f3eefb; }
+.ill--feed .fb__box { background: #1b1624; color: #e6dcf3; box-shadow: 0 0 0 1.5px #6a3fd0; }
+.ill--feed .fb__chips span { background: #241d30; color: #b5a7c8; }
+.ill--feed .fb__chips .on { background: #6a3fd0; color: #fff; }
+.ill--feed .fb__stars i { color: #3a3146; }
+@keyframes fb-star { 0%, 8% { color: #3a3146; transform: scale(1); } 14% { color: #f0b06a; transform: scale(1.25); } 20%, 92% { color: #f0b06a; transform: none; } 100% { color: #3a3146; } }
