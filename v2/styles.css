@@ -1240,14 +1240,14 @@ body.is-loaded:not(.nav-on) .nav { transform: translateY(-110%); }
    after it slides up over it; the chase strip is the curtain's
    top edge.
    ========================================================= */
-.story { height: 560vh; z-index: 1; }
+.story { height: 450vh; z-index: 1; }
 .bugband {
   margin-top: -100vh; margin-top: -100svh; z-index: 5; height: 64px;
   background: var(--night); border-radius: 28px 28px 0 0;
   box-shadow: 0 -24px 60px rgba(0, 0, 0, .65), 0 -1px 0 rgba(200, 168, 255, .25);
 }
 .bugband ~ * { position: relative; z-index: 5; background-color: var(--night); }
-@media (max-width: 720px) { .story { height: 500vh; } .bugband { border-radius: 20px 20px 0 0; } }
+@media (max-width: 720px) { .story { height: 400vh; } .bugband { border-radius: 20px 20px 0 0; } }
 @media (prefers-reduced-motion: reduce) { .story { height: auto; } .bugband { margin-top: 0; } }
 
 /* VAULT SPIN: the seats ring turns once on arrival, then stays still */
