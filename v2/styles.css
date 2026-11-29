@@ -1476,3 +1476,10 @@ html { scrollbar-width: thin; scrollbar-color: rgba(226, 162, 204, .55) transpar
 @media (prefers-reduced-motion: reduce) { .scroll-hint, .scroll-hint .track i { animation: none; } }
 
 .footer__row { justify-content: center; }
+
+/* open instantly: no black letterbox; the first video frame shows as the
+   stage background until the canvas paints over it */
+.intro { display: none !important; }
+.story__stage { background: #0b0a0e url("../images/v2frames/f_001.webp") center / cover no-repeat; }
+@media (max-aspect-ratio: 1/1) { .story__stage { background-size: 200vw auto; background-position: 40% 50%; } }
+.is-loaded .nav { transition-delay: 0s; }
