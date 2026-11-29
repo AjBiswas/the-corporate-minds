@@ -1474,3 +1474,5 @@ html { scrollbar-width: thin; scrollbar-color: rgba(226, 162, 204, .55) transpar
 @keyframes hint-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
 @media (max-width: 720px) { .scroll-hint { font-size: 13px; bottom: calc(2.2vh + env(safe-area-inset-bottom, 0px)); } .scroll-hint .track { width: 20px; height: 32px; } }
 @media (prefers-reduced-motion: reduce) { .scroll-hint, .scroll-hint .track i { animation: none; } }
+
+.footer__row { justify-content: center; }
