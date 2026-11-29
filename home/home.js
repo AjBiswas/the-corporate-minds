@@ -96,7 +96,7 @@
   if (!story) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = document.getElementById("storyCanvas");
-  const ctx = canvas.getContext("2d", { alpha: false });
+  const ctx = canvas.getContext("2d");
   const dimEl = document.getElementById("storyDim");
   const hintEl = document.getElementById("scrollHint");
   const beats = [...story.querySelectorAll(".beat")];
@@ -109,6 +109,24 @@
   const set = lite ? "m" : "d";
   const src = i => `../images/homeframes/${set}/f_${String(i + 1).padStart(3, "0")}.webp`;
   const imgs = new Array(FRAMES).fill(null);
+  // tall screens: a tiny copy of the frame behind the canvas, blurred by CSS
+  // (on the GPU), so the picture melts into its own colours
+  // The background glow is painted into a small canvas and blurred by the
+  // canvas itself, at most 4 times a second, so it costs nothing per scroll step.
+  const glowCv = document.getElementById("storyGlow");
+  const glowCtx = glowCv ? glowCv.getContext("2d") : null;
+  const tinyCv = document.createElement("canvas"); tinyCv.width = 16; tinyCv.height = 9;
+  const tinyCtx = tinyCv.getContext("2d");
+  if (glowCv) { glowCv.width = 160; glowCv.height = 90; }
+  let glowAt = 0, glowFrame = -1;
+  const paintGlow = (im, k) => {
+    const now = performance.now();
+    if (!glowCtx || k === glowFrame || now - glowAt < 250) return;
+    glowAt = now; glowFrame = k;
+    tinyCtx.drawImage(im, 0, 0, 16, 9);                   // 16x9 = colours only
+    glowCtx.imageSmoothingEnabled = true; glowCtx.imageSmoothingQuality = "high";
+    glowCtx.drawImage(tinyCv, 0, 0, 160, 90);             // scaled up = smooth blur
+  };
   const clamp01 = v => Math.min(1, Math.max(0, v));
 
   let target = reduced ? 1 : 0, shown = -1, needDraw = true, queued = false;
@@ -161,20 +179,28 @@
       const ratio = im.naturalHeight / im.naturalWidth;
       w = Math.min(cw * zoom, regionH / ratio); h = w * ratio;
       x = (cw - w) / 2; y = top + (regionH - h) / 2;
-      ctx.fillStyle = "#0b0a0e"; ctx.fillRect(0, 0, cw, ch);
     } else {
       const s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
       w = im.naturalWidth * s; h = im.naturalHeight * s; x = (cw - w) / 2; y = (ch - h) / 2;
     }
-    ctx.drawImage(im, x, y, w, h);
-    if (cw / ch < 1) {   // soft edge under the frame
-      const g = ctx.createLinearGradient(0, y + h - h * 0.14, 0, y + h);
-      g.addColorStop(0, "rgba(11,10,14,0)"); g.addColorStop(1, "rgba(11,10,14,1)");
-      ctx.fillStyle = g; ctx.fillRect(0, y + h - h * 0.14, cw, h * 0.14);
-      const tg = ctx.createLinearGradient(0, y, 0, y + h * 0.1);
-      tg.addColorStop(0, "rgba(11,10,14,1)"); tg.addColorStop(1, "rgba(11,10,14,0)");
-      ctx.fillStyle = tg; ctx.fillRect(0, y, cw, h * 0.1);
+    const tall = cw / ch < 1;
+    if (tall) {
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(im, x, y, w, h);
+      paintGlow(im, k);
+      // feather the frame's top and bottom (and sides when narrower than the screen)
+      const pct = v => (v / ch * 100).toFixed(2) + "%";
+      canvas.style.setProperty("--m0", pct(y));
+      canvas.style.setProperty("--m1", pct(y + h * 0.22));
+      canvas.style.setProperty("--m2", pct(y + h * 0.72));
+      canvas.style.setProperty("--m3", pct(y + h));
+      const side = x > 0 ? (x / cw * 100 + 4).toFixed(2) + "%" : "0%";
+      canvas.style.setProperty("--s0", x > 0 ? (x / cw * 100).toFixed(2) + "%" : "0%");
+      canvas.style.setProperty("--s1", side);
+    } else {
+      ctx.drawImage(im, x, y, w, h);
     }
+    story.classList.toggle("is-tall", tall);
     shown = k; needDraw = k !== idx;   // keep trying until the exact frame is in
   };
 

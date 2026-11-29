@@ -349,3 +349,21 @@ body:not(.nav-on) .nav { transform: translateY(-110%); }
 @keyframes hint-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
 @media (max-width: 720px) { .scroll-hint { font-size: 13px; bottom: calc(2.2vh + env(safe-area-inset-bottom, 0px)); } .scroll-hint .track { width: 20px; height: 32px; } }
 @media (prefers-reduced-motion: reduce) { .scroll-hint, .scroll-hint .track i { animation: none; } }
+
+/* tall screens: the canvas already blends the frame into the page, so the
+   CSS shade only darkens a little at the very bottom */
+@media (max-aspect-ratio: 1/1) {
+  .story__shade { background: linear-gradient(0deg, rgba(11, 10, 14, .55) 0%, transparent 25%); }
+}
+
+/* tall screens: the frame is feathered with a mask and sits on a blurred
+   copy of itself, all composited on the GPU */
+.story__glowbg { display: none; position: absolute; inset: 0; width: 100%; height: 100%; opacity: .38; }
+.story.is-tall .story__glowbg { display: block; }
+.story.is-tall .story__canvas {
+  -webkit-mask-image: linear-gradient(180deg, transparent var(--m0, 0%), #000 var(--m1, 10%), #000 var(--m2, 60%), transparent var(--m3, 70%));
+          mask-image: linear-gradient(180deg, transparent var(--m0, 0%), #000 var(--m1, 10%), #000 var(--m2, 60%), transparent var(--m3, 70%));
+}
+@media (max-aspect-ratio: 1/1) {
+  .story__shade { background: linear-gradient(0deg, rgba(11, 10, 14, .96) 0%, rgba(11, 10, 14, .85) 30%, transparent 58%); }
+}
