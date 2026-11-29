@@ -1551,4 +1551,16 @@ html, body { background-color: #0b0a0e; }
 .footer__home { margin-top: 28px; }
 .footer__home a { color: var(--lav, #c9b2ff); display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 480px) { .nav__home { width: 34px; height: 34px; font-size: 17px; margin-right: -4px; } }
-@media (max-width: 400px) { .nav__logo span { display: none; } }
+
+/* header: title on the left, page links on the right (no button).
+   Phones: title on the first row, links in a scrollable row underneath. */
+.nav { justify-content: space-between; }
+.nav__links a:first-child { color: #fff; }
+@media (max-width: 720px) {
+  .nav { flex-wrap: wrap; row-gap: 6px; padding-top: 10px; padding-bottom: 8px; }
+  .nav__logo span { display: inline !important; }
+  .nav__links { display: flex !important; order: 2; width: 100%; gap: 18px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .nav__links::-webkit-scrollbar { display: none; }
+  .nav__links a { flex: none; font-size: 13px; padding: 8px 0; min-height: 36px; display: inline-flex; align-items: center; }
+  html { scroll-padding-top: 110px; }
+}
