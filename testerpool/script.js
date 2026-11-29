@@ -81,6 +81,19 @@ const CONFIG = {
   $("#year").textContent = new Date().getFullYear();
   $("#dossierNo").textContent = String(claimed + 1).padStart(3, "0");
 
+  // ---- Phone menu (hamburger) ----
+  const burger = $(".nav__burger");
+  if (burger) {
+    const setMenu = open => {
+      document.body.classList.toggle("nav-open", open);
+      burger.setAttribute("aria-expanded", String(open));
+      burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+    burger.addEventListener("click", () => setMenu(!document.body.classList.contains("nav-open")));
+    $$(".nav__links a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+    addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+  }
+
   // ---- Intro / load ----
   const start = () => requestAnimationFrame(() => document.body.classList.add("is-loaded"));
   // open the curtain as soon as the page itself is ready; the video frames

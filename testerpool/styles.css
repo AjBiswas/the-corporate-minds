@@ -1552,15 +1552,24 @@ html, body { background-color: #0b0a0e; }
 .footer__home a { color: var(--lav, #c9b2ff); display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 480px) { .nav__home { width: 34px; height: 34px; font-size: 17px; margin-right: -4px; } }
 
-/* header: title on the left, page links on the right (no button).
-   Phones: title on the first row, links in a scrollable row underneath. */
+/* header: title on the left, page links on the right.
+   Phones: a hamburger button opens the links as a full-screen menu. */
 .nav { justify-content: space-between; }
 .nav__links a:first-child { color: #fff; }
+.nav__burger { display: none; }
 @media (max-width: 720px) {
-  .nav { flex-wrap: wrap; row-gap: 6px; padding-top: 10px; padding-bottom: 8px; }
   .nav__logo span { display: inline !important; }
-  .nav__links { display: flex !important; order: 2; width: 100%; gap: 18px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .nav__links::-webkit-scrollbar { display: none; }
-  .nav__links a { flex: none; font-size: 13px; padding: 8px 0; min-height: 36px; display: inline-flex; align-items: center; }
-  html { scroll-padding-top: 110px; }
+  .nav__burger { display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; flex: none;
+    width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; position: relative; z-index: 102; }
+  .nav__burger span { display: block; width: 22px; height: 2px; border-radius: 2px; background: #f3eefb; transition: transform .3s var(--ease), opacity .2s; }
+  .nav-open .nav__burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-open .nav__burger span:nth-child(2) { opacity: 0; }
+  .nav-open .nav__burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .nav__links { display: flex !important; position: fixed; inset: 0; z-index: 101; flex-direction: column; justify-content: center; align-items: center; gap: 10px;
+    background: rgba(11, 10, 14, .98); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
+  .nav-open .nav__links { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+  .nav__links a { font: 700 26px var(--f-display); letter-spacing: -.02em; color: #e9e1f5; padding: 10px 0; min-height: 48px; background: none !important; }
+  .nav__links a:first-child { background: var(--brand-bright) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent; }
+  body.nav-open { overflow: hidden; }
 }
+@media (max-width: 720px) { .nav__logo { position: relative; z-index: 102; } }
