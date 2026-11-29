@@ -372,3 +372,7 @@ body:not(.nav-on) .nav { transform: translateY(-110%); }
    (story height minus two screens, at 95%), minus the page's scroll padding */
 .intro-end { position: absolute; left: 0; width: 1px; height: 1px; top: calc((360vh - 200vh) * .95 + 80px); }
 @media (max-width: 720px) { .intro-end { top: calc((330vh - 200vh) * .95 + 80px); } }
+
+/* open instantly: the first frame shows until the canvas paints */
+.story__stage { background: #0b0a0e url("../images/homeframes/d/f_001.webp") center / cover no-repeat; }
+@media (max-aspect-ratio: 1/1) { .story__stage { background-image: none; } }
