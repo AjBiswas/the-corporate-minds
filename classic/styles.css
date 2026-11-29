@@ -4,12 +4,12 @@
    the gradient underneath, so the page never looks broken.
    ========================================================= */
 :root {
-  --img-hero:      url("images/hero.jpg");
-  --img-mission-1: url("images/mission-1.jpg");
-  --img-mission-2: url("images/mission-2.jpg");
-  --img-mission-3: url("images/mission-3.jpg");
-  --img-score:     url("images/score.jpg");
-  --img-join:      url("images/join.jpg");
+  --img-hero:      url("../images/hero.jpg");
+  --img-mission-1: url("../images/mission-1.jpg");
+  --img-mission-2: url("../images/mission-2.jpg");
+  --img-mission-3: url("../images/mission-3.jpg");
+  --img-score:     url("../images/score.jpg");
+  --img-join:      url("../images/join.jpg");
 
   /* Palette: neon sunset over a night city */
   --night: #0a0806;
