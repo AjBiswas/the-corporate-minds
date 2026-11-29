@@ -443,3 +443,10 @@ html, body { background-color: #0b0a0e; }
    middle, so the opening title goes below it, over the dark floor */
 .story.is-portrait .opening { justify-content: flex-end; padding-top: 0; padding-bottom: calc(13vh + env(safe-area-inset-bottom, 0px)); }
 .story.is-portrait .opening__logo { display: none; }
+/* keep the opening title clear of "Scroll to meet the minds" on every phone:
+   the hint sits 2.2vh up (plus the address-bar gap on real phones) and is
+   about 40px tall, so the title starts above that with room to spare */
+.story.is-portrait .opening { padding-bottom: calc(2.2vh + 84px + env(safe-area-inset-bottom, 0px)); }
+@supports (height: 100lvh) {
+  .story.is-portrait .opening { padding-bottom: calc(100lvh - 100svh + 2.2vh + 84px + env(safe-area-inset-bottom, 0px)); }
+}
