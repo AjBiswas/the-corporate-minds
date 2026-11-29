@@ -251,6 +251,8 @@
     scrollTo({ top: story.offsetTop + max * 0.95, behavior: "auto" });
   });
   addEventListener("scroll", schedule, { passive: true });
-  addEventListener("resize", () => { needDraw = true; schedule(); });
+  // ignore height-only resizes (the mobile address bar sliding in/out)
+  let lastW = innerWidth;
+  addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; needDraw = true; schedule(); });
   schedule();
 })();

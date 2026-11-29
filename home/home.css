@@ -390,3 +390,8 @@ body:not(.nav-on) .nav { transform: translateY(-110%); }
   .scroll-hint { bottom: calc(100lvh - 100svh + 3.2vh + env(safe-area-inset-bottom, 0px)); }
   @media (max-width: 720px) { .scroll-hint { bottom: calc(100lvh - 100svh + 2.2vh + env(safe-area-inset-bottom, 0px)); } }
 }
+
+/* keep the intro on its own GPU layer, and only size the canvas once per
+   width, so nothing blanks while the address bar moves */
+.story__stage { transform: translateZ(0); contain: layout paint; }
+html, body { background-color: #0b0a0e; }

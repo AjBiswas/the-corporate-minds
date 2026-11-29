@@ -481,7 +481,13 @@ const CONFIG = {
     if (!running) { running = true; requestAnimationFrame(tick); }
   };
   addEventListener("scroll", kick, { passive: true });
-  addEventListener("resize", () => { readScroll(); render(current); });
+  // The mobile address bar sliding in/out only changes the height: ignore
+  // those, so the picture is never cleared and redrawn mid-scroll.
+  let lastW = innerWidth;
+  addEventListener("resize", () => {
+    if (innerWidth === lastW) return;
+    lastW = innerWidth; needDraw = true; readScroll(); render(current);
+  });
   const onMq = () => render(current);
   if (phoneMq.addEventListener) phoneMq.addEventListener("change", onMq); else if (phoneMq.addListener) phoneMq.addListener(onMq);
   readScroll(); current = target; shownFrame = Math.round(current * (FRAMES - 1)); render(current, true);
